@@ -162,8 +162,8 @@ table.t th{color:var(--muted);font-weight:500;font-size:.8rem}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,where} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const app=initializeApp({"apiKey": "AIzaSyDRrJAOQIo-JxPpkjAa9K9rQNJpXYeSDOg", "authDomain": "gen-lang-client-0244358424.firebaseapp.com", "projectId": "gen-lang-client-0244358424", "storageBucket": "gen-lang-client-0244358424.firebasestorage.app", "messagingSenderId": "1092035885523", "appId": "1:1092035885523:web:a508545f427ebf84491726"});
 const auth=getAuth(app);
 const db=getFirestore(app,"ai-studio-missayoya-a965264c-05aa-42db-8bc3-acf9ab540f4e");
@@ -171,6 +171,27 @@ window.FB={auth,onAuth:(cb)=>onAuthStateChanged(auth,cb),signIn:(e,p)=>signInWit
  colFor:(uid)=>{const c=collection(db,'ayoyaApp',uid,'records');
   return {doc:(id)=>{const r=id?doc(c,id):doc(c);return {id:r.id,set:d=>setDoc(r,d),update:d=>setDoc(r,d,{merge:true}),delete:()=>deleteDoc(r)}},
    onSnapshot:(cb,err)=>onSnapshot(c,s=>cb({docs:s.docs.map(x=>({id:x.id,data:()=>x.data()}))}),err)}}};
+/* ---- Wonderly board (added) ---- */
+(function(){
+ const TU=()=>auth.currentUser&&auth.currentUser.uid;
+ const wc=(...p)=>collection(db,'wonderly',TU(),...p);
+ window.FB.wb={
+  listen:(sub,cb,q)=>onSnapshot(q?query(wc(sub),where(q[0],q[1],q[2])):wc(sub),s=>cb(s.docs.map(x=>Object.assign({id:x.id},x.data()))),e=>cb(null,e)),
+  setClass:(cls,data)=>setDoc(doc(wc('classes'),cls),data,{merge:true}),
+  setDay:(cls,date,p)=>setDoc(doc(wc('days'),cls+'_'+date),Object.assign({cls,date},p),{merge:true}),
+  setBoardActive:(id,active)=>setDoc(doc(wc('boards'),id),{active},{merge:true}),
+  async createBoard(cls,ver,pin){
+   const email='wb-'+cls.toLowerCase()+'-'+ver+'@wonderly.app';
+   const app2=initializeApp(app.options,'wbadmin'+Date.now());
+   const a2=getAuth(app2);
+   const c=await createUserWithEmailAndPassword(a2,email,pin+'#Wb9x');
+   const uid=c.user.uid;
+   try{await signOut(a2)}catch(e){}
+   await setDoc(doc(wc('boards'),uid),{cls,ver,active:true,email,createdAt:Date.now()});
+   return uid;
+  }
+ };
+})();
 </script>
 <script>
 (function(){
@@ -1174,7 +1195,7 @@ function render(){
   const v=$('#view');
   if(!dbOk){v.innerHTML=`<div class="empty">${tr('signin')}</div>`;return}
   if(!loaded){v.innerHTML=`<div class="empty">${slow?tr('slow'):tr('loading')}</div>`;return}
-  v.innerHTML=({dashboard:vDash,classes:vClasses,students:vStudents,attendance:vAtt,homework:vHw,assessment:vAss,attitude:vAtd,office:vOff,corr:vCor,supplies:vSup,weak:vWeak,reports:vRep,settings:vSet})[view]();
+  v.innerHTML=({dashboard:vDash,classes:vClasses,students:vStudents,attendance:vAtt,homework:vHw,assessment:vAss,attitude:vAtd,office:vOff,corr:vCor,supplies:vSup,weak:vWeak,reports:vRep,settings:vSet,wonderly:vWonder})[view]();
   afterRender();
 }
 const val=id=>{const e=$('#'+id);return e?e.value.trim():''};
@@ -1186,6 +1207,7 @@ document.addEventListener('click',async e=>{
   if(!col&&el.id!=='menu')return;
   const a=el.dataset.act,id=el.dataset.id,d=el.dataset;
   if(a==='go')return goto(id);
+  if(a.slice(0,3)==='wb-')return wbAct(a,el);
   if(a==='gocls'){fc=id;return goto('students')}
   if(a==='fc'){fc=id;return render()}
   if(a==='open'){openId=openId===id?null:id;conf=null;return render()}
@@ -1194,9 +1216,9 @@ document.addEventListener('click',async e=>{
   if(a==='add-cls'){const c=val('f-code').toUpperCase();if(!c)return;await put('c_'+c,{t:'c',code:c,cap:nz(val('f-cap'))||20,ord:Date.now()});return}
   if(a==='add-stu'){const n=val('f-name');if(!n)return;await add({t:'s',name:n,cls:fc,ord:Date.now()});return}
   if(a==='add-bulk'){const names=val('f-bulk').split('\n').map(x=>x.trim()).filter(Boolean);let oi=0;for(const n of names)await add({t:'s',name:n,cls:fc,ord:Date.now()+(oi++)});toast(tr('saved'));return}
-  if(a==='att-set'){await patch('att_'+fc+'_'+fdate,{t:'att',cls:fc,date:fdate,r:{},s:{}},{r:{[d.s]:d.v}});return}
+  if(a==='att-set'){await patch('att_'+fc+'_'+fdate,{t:'att',cls:fc,date:fdate,r:{},s:{}},{r:{[d.s]:d.v}});wbDay(fc,fdate,{[d.s]:d.v});return}
   if(a==='sup-set'){await patch('att_'+fc+'_'+fdate,{t:'att',cls:fc,date:fdate,r:{},s:{}},{s:{[d.s]:+d.v}});return}
-  if(a==='att-all'){const r={};students(fc).forEach(s=>r[s.id]='p');await patch('att_'+fc+'_'+fdate,{t:'att',cls:fc,date:fdate,r:{},s:{}},{r});return}
+  if(a==='att-all'){const r={};students(fc).forEach(s=>r[s.id]='p');await patch('att_'+fc+'_'+fdate,{t:'att',cls:fc,date:fdate,r:{},s:{}},{r});wbDay(fc,fdate,r);return}
   if(a==='add-hw'){const t=val('h-t');if(!t){toast(tr('title'));return}fc=val('h-c')||fc;await add({t:'hw',title:t,cls:val('h-c'),given:val('h-g')||today(),due:val('h-d'),max:nz(val('h-m'))||10,where:val('h-w'),other:val('h-wo'),wkn:nz(val('h-k'))});return}
   if(a==='hw-set'){await patch('hwr_'+d.h,{t:'hwr',hid:d.h,r:{}},{r:{[d.s]:{s:d.v}}});return}
   if(a==='add-ass'){const t=val('a-t');if(!t){toast(tr('title'));return}fc=val('a-c')||fc;await add({t:'as',title:t,cls:val('a-c'),date:val('a-d')||today(),max:nz(val('a-m'))||20});return}
@@ -1252,10 +1274,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   if(a==='logout'){try{FB.signOut()}catch(x){}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='l-pass')doLogin()});
 function startData(u){
-  col=FB.colFor(u.uid);loaded=false;slow=false;dbOk=true;
+  col=FB.colFor(u.uid);loaded=false;slow=false;dbOk=true;wbStart();
   const timer=setTimeout(()=>{slow=true;render()},10000);
   unsub=col.onSnapshot(snap=>{
-    clearTimeout(timer);slow=false;loaded=true;dbOk=true;ingest(snap.docs);
+    clearTimeout(timer);slow=false;loaded=true;dbOk=true;ingest(snap.docs);wbMirror();wbSync();
     const a=document.activeElement;
     if(a&&/^(l-user|l-pass)$/.test(a.id))return;
     if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.dataset&&a.dataset.act&&document.getElementById('view').contains(a)&&a.type!=='date')return;
@@ -1266,9 +1288,99 @@ function initAuth(){
   FB.onAuth(u=>{
     authChecked=true;
     if(u){authed=true;startData(u)}
-    else{authed=false;col=null;loaded=false;D={};if(unsub){unsub();unsub=null}}
+    else{authed=false;col=null;loaded=false;D={};if(unsub){unsub();unsub=null}wbStop()}
     render();
   });
+}
+
+/* ---------- Wonderly board (added) ---------- */
+Object.assign(T,{
+ wonderly:['Wonderly','ونديرلي'],
+ wb_rules:['The board is not connected yet: the new Firebase rules are not published. Ask Claude for the steps.','البورد لسه مش متوصل: قواعد فايربيز الجديدة مش منشورة. اطلبي الخطوات.'],
+ wb_board:['Board password','باسورد البورد'],wb_pinph:['4 or more letters or numbers','٤ حروف أو أرقام أو أكتر'],
+ wb_pinhint:['Only you and the board need it. Type it once on the board.','إنتِ والبورد بس اللي هتحتاجيه. بتكتبيه مرة واحدة على البورد.'],
+ wb_create:['Create password','إنشاء الباسورد'],wb_change:['New password','باسورد جديد'],wb_cancel:['Cancel','إلغاء'],
+ wb_link:['Board link (open it on the board)','لينك البورد (افتحيه على البورد)'],wb_copy:['Copy link','نسخ اللينك'],wb_copied:['Link copied','تم نسخ اللينك'],
+ wb_pub:['Update students on board','تحديث الطلاب على البورد'],wb_onboard:['students on the board','طالب على البورد'],wb_nopub:['Students are not on the board yet.','الطلاب لسه مش على البورد.'],
+ wb_pts:['Points','النقاط'],wb_week:['This week','الأسبوع ده'],wb_today:['Today','النهارده'],wb_recent:['Recent on the board','آخر حاجات على البورد'],
+ wb_short:['Password must be 4 or more characters','الباسورد لازم ٤ حروف أو أكتر'],wb_done:['Done','تم'],wb_fail:['Could not do it. Check the internet and the rules.','معرفتش أنفذ. اتأكدي من النت والقواعد.'],
+ wb_noevents:['Nothing recorded yet.','لسه مفيش حاجة اتسجلت.']
+});
+NAV.splice(NAV.findIndex(n=>n[0]==='settings'),0,['wonderly','🥷']);
+let WB={classes:{},boards:[],events:[],days:{},err:false,got:{}},wbUn=[],wbBusy=false;
+const wbSunday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d};
+function wbStart(){
+  wbStop();if(!window.FB||!FB.wb)return;
+  WB={classes:{},boards:[],events:[],days:{},err:false,got:{}};
+  const since=ymd(new Date(Date.now()-30*864e5));
+  const L=(sub,q,fn)=>FB.wb.listen(sub,(a,e)=>{if(e){WB.err=true}else{WB.err=false;fn(a)}WB.got[sub]=1;wbAfter()},q);
+  wbUn=[L('classes',null,a=>{WB.classes={};a.forEach(x=>WB.classes[x.id]=x)}),
+        L('boards',null,a=>{WB.boards=a}),
+        L('events',['at','>=',wbSunday().getTime()],a=>{WB.events=a.sort((x,y)=>y.at-x.at)}),
+        L('days',['date','>=',since],a=>{WB.days={};a.forEach(x=>WB.days[x.id]=x)})];
+}
+function wbStop(){wbUn.forEach(u=>{try{u&&u()}catch(e){}});wbUn=[]}
+function wbAfter(){wbMirror();wbSync();if(view==='wonderly'){const a=document.activeElement;if(a&&a.id==='wb-pin')return;render()}}
+/* board attendance flows into the normal attendance page */
+function wbMirror(){
+  if(!col||!loaded)return;
+  Object.values(WB.days).forEach(d=>{
+    const id='att_'+d.cls+'_'+d.date,cur=D[id],r=d.r||{},diff={};
+    Object.keys(r).forEach(sid=>{if(!cur||!cur.r||cur.r[sid]!==r[sid])diff[sid]=r[sid]});
+    if(Object.keys(diff).length)patch(id,{t:'att',cls:d.cls,date:d.date,r:{},s:{}},{r:diff});
+  });
+}
+function wbDay(cls,date,r){if(!window.FB||!FB.wb||!WB.classes[cls])return;try{FB.wb.setDay(cls,date,{r,at:Date.now()}).catch(()=>{})}catch(e){}}
+/* student list on the board follows the Students page */
+const wbH=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
+const wbLook=id=>{const h=wbH(id);return {base:'b0'+(1+h%4),outfit:'0'+(1+(h>>3)%5)}};
+function wbList(cls){const old={};((WB.classes[cls]||{}).students||[]).forEach(s=>old[s.id]=s);return students(cls).map(s=>({id:s.id,name:s.name,look:(old[s.id]&&old[s.id].look)||wbLook(s.id)}))}
+async function wbPublish(cls){
+  try{await FB.wb.setClass(cls,{cls,students:wbList(cls),updatedAt:Date.now()});return true}catch(e){toast(tr('wb_fail'));return false}
+}
+function wbSync(){
+  if(wbBusy||!loaded||!WB.got.classes)return;
+  for(const cls of Object.keys(WB.classes)){
+    const a=JSON.stringify((WB.classes[cls].students||[]).map(s=>[s.id,s.name])),b=JSON.stringify(wbList(cls).map(s=>[s.id,s.name]));
+    if(a!==b&&classes().some(c=>c.code===cls)){wbBusy=true;wbPublish(cls).finally(()=>{wbBusy=false});break}
+  }
+}
+const wbLink=b=>location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')+'board.html?k='+b.cls.toLowerCase()+'-'+b.ver;
+function vWonder(){
+  if(!classes().length)return needCls();
+  if(!fc||!classes().some(c=>c.code===fc))fc=classes()[0].code;
+  const sel=`<div class="form"><div><label for="wb-cls">${tr('cls')}</label><select id="wb-cls" data-act="fcsel">${clsOpts(fc)}</select></div></div>`;
+  if(WB.err)return `<div class="panel"><h2>🥷 ${tr('wonderly')}</h2><div class="empty">${tr('wb_rules')}</div></div>`;
+  const bs=WB.boards.filter(b=>b.cls===fc&&b.active).sort((a,b)=>b.ver-a.ver),b=bs[0],cd=WB.classes[fc],sts=students(fc);
+  const pinBox=`<div class="form"><div><label for="wb-pin">${tr('wb_board')}</label><input id="wb-pin" type="text" autocomplete="off" maxlength="16" placeholder="${tr('wb_pinph')}" data-act="wb-pin"></div></div><div class="small muted" style="margin:4px 0 8px">${tr('wb_pinhint')}</div><button class="btn pri" data-act="wb-create">${tr('wb_create')}</button>${b?` <button class="btn" data-act="wb-cancel">${tr('wb_cancel')}</button>`:''}`;
+  const boardCard=(!b||sub.wbNew)?pinBox:`<div class="small muted">${tr('wb_link')}</div><div class="line" style="border:0"><code style="word-break:break-all;direction:ltr">${esc(wbLink(b))}</code></div><button class="btn pri" data-act="wb-copy">${tr('wb_copy')}</button> <button class="btn" data-act="wb-new">${tr('wb_change')}</button>`;
+  const pubCard=`<div class="line" style="border:0"><span>${cd?(cd.students||[]).length+' '+tr('wb_onboard'):tr('wb_nopub')}</span><button class="btn${cd?'':' pri'}" data-act="wb-pub">${tr('wb_pub')}</button></div>`;
+  const wk={};WB.events.filter(e=>e.cls===fc).forEach(e=>{wk[e.sid]=(wk[e.sid]||0)+(+e.v||0)});
+  const dd=WB.days[fc+'_'+today()],pts=(cd&&cd.pts)||{};
+  const AT={p:['present','ok'],l:['late','warn'],a:['absent','bad']};
+  const rows=cd?sts.map(s=>{const t=dd&&dd.r&&dd.r[s.id],x=AT[t];return `<div class="line"><span class="nm">${esc(s.name)}${x?` <span class="pill ${x[1]}">${tr(x[0])}</span>`:''}</span><span class="small muted">${tr('wb_week')} ${wk[s.id]>0?'+':''}${wk[s.id]||0} · <b>${tr('wb_pts')} ${pts[s.id]||0}</b></span></div>`}).join(''):'';
+  const nm={};sts.forEach(s=>nm[s.id]=s.name);
+  const rec=WB.events.filter(e=>e.cls===fc).slice(0,12).map(e=>`<div class="line"><span>${esc(nm[e.sid]||'?')} <span class="muted small">${esc(e.why||'')}</span></span><b>${e.v>0?'+':''}${e.v}</b></div>`).join('');
+  return `<div class="panel"><h2>🥷 ${tr('wonderly')}</h2>${sel}<div style="margin:10px 0">${boardCard}</div>${pubCard}</div>`+
+    (cd?`<div class="panel" style="margin-top:12px"><h2>${tr('wb_pts')}</h2>${rows}</div><div class="panel" style="margin-top:12px"><h2>${tr('wb_recent')}</h2>${rec||`<div class="empty">${tr('wb_noevents')}</div>`}</div>`:'');
+}
+async function wbAct(a,el){
+  if(a==='wb-new'){sub.wbNew=true;return render()}
+  if(a==='wb-cancel'){sub.wbNew=false;return render()}
+  if(a==='wb-pub'){if(await wbPublish(fc))toast(tr('wb_done'));return}
+  if(a==='wb-copy'){const b=WB.boards.filter(x=>x.cls===fc&&x.active).sort((p,q)=>q.ver-p.ver)[0];if(!b)return;try{await navigator.clipboard.writeText(wbLink(b));toast(tr('wb_copied'))}catch(e){prompt('',wbLink(b))}return}
+  if(a==='wb-create'){
+    const pin=val('wb-pin');if(pin.length<4){toast(tr('wb_short'));return}
+    const old=WB.boards.filter(x=>x.cls===fc);let ver=old.reduce((m,x)=>Math.max(m,+x.ver||0),0)+1;
+    for(let tries=0;tries<3;tries++){
+      try{
+        await FB.wb.createBoard(fc,ver,pin);
+        for(const o of old.filter(x=>x.active))await FB.wb.setBoardActive(o.id,false);
+        if(!WB.classes[fc])await wbPublish(fc);
+        sub.wbNew=false;toast(tr('wb_done'));return;
+      }catch(e){if(e&&e.code==='auth/email-already-in-use'){ver++;continue}toast(tr('wb_fail')+' ('+(e&&e.code||'')+')');return}
+    }
+  }
 }
 function boot(){
   render();let n=0;
