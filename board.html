@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Wonderly Board</title>
-<style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Noto+Serif+Display:wght@700;900&family=Noto+Sans+Arabic:wght@600;800&display=swap">
+<style id="st">
 :root{
   --ff-serif:"Noto Serif Display",Georgia,"Times New Roman",serif;
   --navy:#283A66; --ink:#1b2447; --gold:#e8b94a; --cream:#fbf1d8; --red:#c83a3a; --green:#3fa34d;
@@ -42,14 +43,14 @@ html,body{height:100%;background:#0b0f20;color-scheme:dark;overflow:hidden;user-
 #jobs li{display:flex;align-items:center;gap:8px;height:72px;border-bottom:2px dashed #b8946a66}
 #jobs li:last-child{border-bottom:0}
 #jobs li img{width:52px;height:52px;flex:none}
-#jobs .jn{font:800 17px/1.1 var(--ff);color:#5a3a22;white-space:nowrap}
+#jobs .jn{font:800 16px/1.1 var(--ff);color:#5a3a22;white-space:nowrap}
 #jobs .ja{font:900 21px/1.1 var(--ff);color:#8a1f1f;display:flex;align-items:center;gap:7px;margin-top:3px}
 #jobs .ja canvas{width:28px;height:28px;border-radius:50%;border:2px solid #c9a24a;background:#fff8}
 
 /* ---------- grid ---------- */
 #grid{position:absolute;left:440px;top:170px;width:1440px;height:780px;display:grid;
   grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:12px 14px}
-.card{position:relative;border-radius:22px;background:linear-gradient(180deg,#27386bdd,#141d40e6);
+.card{position:relative;border-radius:22px;background:linear-gradient(180deg,var(--c1,#27386bdd),var(--c2,#141d40e6));
   border:3px solid var(--gold);box-shadow:0 6px 14px #0009,inset 0 0 0 2px #0006;display:flex;align-items:center;gap:8px;padding:8px 10px;
   transition:transform .12s,filter .2s,opacity .2s;cursor:pointer;overflow:visible}
 .card:active{transform:scale(.97)}
@@ -75,6 +76,14 @@ html,body{height:100%;background:#0b0f20;color-scheme:dark;overflow:hidden;user-
 .pm button{filter:drop-shadow(0 2px 3px #0008)}
 .modeHint{position:absolute;right:10px;bottom:6px;font:800 13px/1 var(--ff);color:#ffe9a8;opacity:.0}
 
+#grid.c5{gap:10px 10px}
+#grid.c5 .card{padding:6px 8px;gap:6px}
+#grid.c5 .av,#grid.c5 .av canvas{width:96px;height:96px}
+#grid.c5 .badge{width:28px;height:28px;font-size:15px}
+#grid.c5 .name{height:50px;border-width:0 22px;font-size:16px}
+#grid.c5 .pts{font-size:30px;min-width:0;gap:3px}
+#grid.c5 .pts img{width:28px;height:28px}
+#grid.c5 .pm button{width:38px;height:38px}
 /* ---------- dock ---------- */
 #dock{position:absolute;left:0;right:0;top:972px;height:96px;display:flex;justify-content:center;align-items:center;gap:18px}
 .nv{height:84px;width:330px;display:flex;align-items:center;gap:8px;padding:0 66px 0 70px;cursor:pointer;
@@ -164,7 +173,11 @@ html,body{height:100%;background:#0b0f20;color-scheme:dark;overflow:hidden;user-
 /* Wonderly board. Talks to Firebase through one small adapter (DB) so the rest is plain logic. */
 const CFG={"apiKey":"AIzaSyDRrJAOQIo-JxPpkjAa9K9rQNJpXYeSDOg","authDomain":"gen-lang-client-0244358424.firebaseapp.com","projectId":"gen-lang-client-0244358424","storageBucket":"gen-lang-client-0244358424.firebasestorage.app","messagingSenderId":"1092035885523","appId":"1:1092035885523:web:a508545f427ebf84491726"};
 const DBID='ai-studio-missayoya-a965264c-05aa-42db-8bc3-acf9ab540f4e', TUID='mzQhhrFvayMYMUOFPcsd851HcUh2', FBV='10.14.1';
-const WORLDS={'4B':{pre:'ninja',title:'4B \u00b7 My Ninjas'}};
+const WORLDS={
+ '4A':{pre:'jungle',title:'4A \u00b7 Jungle Adventure',c1:'#1f5a3fdd',c2:'#0e3022e6',gold:'#e8c35a'},
+ '4B':{pre:'ninja',title:'4B \u00b7 My Ninjas',c1:'#27386bdd',c2:'#141d40e6',gold:'#e8b94a'},
+ '4C':{pre:'cloud',title:'4C \u00b7 Cloud Kingdom',c1:'#4a63a8dd',c2:'#28386fe6',gold:'#f2d27a'},
+ '6A':{pre:'wonder',title:'6A \u00b7 Wonderland',c1:'#6a3f93dd',c2:'#3a1f5ee6',gold:'#f0c060'}};
 const asset=(g,n,e)=>`wb-${W.pre}-${g}-${n}.${e||'png'}`;
 const GOOD=[['First',1],['Secret',2],['Student of the week',3],['Super helper',5],['Quick surprise',2]];
 const BAD=[['No supplies',-1],['Naughty',-1],['Super naughty',-2]];
@@ -184,6 +197,14 @@ const K=new URLSearchParams(location.search).get('k')||'';
 const KM=/^([0-9][a-z])-(\d+)$/i.exec(K);
 const CLS=KM?KM[1].toUpperCase():'',VER=KM?+KM[2]:0;
 const W=WORLDS[CLS]||WORLDS['4B'];
+(function(){const st=document.getElementById('st'),pf='wb-'+W.pre+'-';
+ if(st)st.textContent=st.textContent.replace(/wb-ninja-/g,pf);
+ document.querySelectorAll('img[src^="wb-ninja-"]').forEach(i=>i.setAttribute('src',i.getAttribute('src').replace('wb-ninja-',pf)));
+ const r=document.documentElement.style;r.setProperty('--c1',W.c1);r.setProperty('--c2',W.c2);r.setProperty('--gold',W.gold)})();
+/* first name on the big screen; if two students share it, add the first letter of the next name */
+function shortName(s,all){const p=String(s.name||'').trim().split(/\s+/),f=p[0]||'';
+ const dup=(all||[]).filter(x=>x.id!==s.id&&String(x.name||'').trim().split(/\s+/)[0].toLowerCase()===f.toLowerCase()).length;
+ return dup&&p[1]?f+' '+p[1][0]+'.':f}
 let DB=null,S={cls:null,day:null,mode:'points',pending:0,online:true,last:null,booted:false};
 
 /* ---------- stage scaling ---------- */
@@ -208,7 +229,8 @@ async function realDB(){
       b.set(ev,d);b.update(R('classes',CLS),{['pts.'+sid]:FS.increment(v),updatedAt:Date.now()});return b.commit();
     },
     setDay:(date,patch)=>FS.setDoc(R('days',CLS+'_'+date),Object.assign({cls:CLS,date,at:Date.now()},patch),{merge:true}),
-    setJobs:(o)=>FS.updateDoc(R('classes',CLS),Object.assign({updatedAt:Date.now()},o))
+    setJobs:(o)=>FS.updateDoc(R('classes',CLS),Object.assign({updatedAt:Date.now()},o)),
+    watchProfiles:(cb)=>{try{return FS.onSnapshot(FS.query(FS.collection(db,'wonderly',TUID,'profiles'),FS.where('cls','==',CLS)),s=>{const m={};s.docs.forEach(d=>{const x=d.data();if(x.sid&&x.look)m[x.sid]=x.look});cb(m)},()=>{})}catch(e){return ()=>{}}}
   };
 }
 
@@ -228,7 +250,7 @@ async function drawAvatar(cv,look,gesture){
 }
 
 /* ---------- derived data ---------- */
-const students=()=>(S.cls&&S.cls.students)||[];
+const students=()=>((S.cls&&S.cls.students)||[]).map(s=>S.prof&&S.prof[s.id]?Object.assign({},s,{look:S.prof[s.id]}):s);
 const stuById=id=>students().find(s=>s.id===id);
 const att=sid=>CA[(S.day&&S.day.r&&S.day.r[sid])]||'present';
 const sup=sid=>(S.day&&S.day.s&&S.day.s[sid])||'none';
@@ -268,7 +290,7 @@ function renderJobs(){
   const c=S.cls||{},map={};(c.jobs||[]).forEach(j=>map[j.key]=j.who);
   JOBS.forEach(([key,name])=>{
     const s=stuById(map[key]);
-    const li=el('li','',`<img alt="" src="${asset('jobs',key)}"><div><div class="jn">${name}</div><div class="ja">${s?'<canvas width="60" height="60"></canvas>'+esc(s.name):'\u2014'}</div></div>`);
+    const li=el('li','',`<img alt="" src="${asset('jobs',key)}"><div><div class="jn">${name}</div><div class="ja">${s?'<canvas width="60" height="60"></canvas>'+esc(shortName(s,students())):'\u2014'}</div></div>`);
     if(s)drawAvatar($('canvas',li),s.look);
     li.onclick=()=>pickStudent(key,name);ul.appendChild(li);
   });
@@ -276,10 +298,12 @@ function renderJobs(){
 function cardHTML(s,i){
   const a=att(s.id),u=sup(s.id);
   return `<div class="av${s.look&&s.look.frame?' hasFrame':''}"><canvas></canvas><div class="badge att att-${a}" title="${ATT_T[a]}">${ATT_G[a]}</div><div class="badge sup sup-${u}" title="${SUP_T[u]}">${SUP_G[u]}</div></div>
-  <div class="info"><div class="name">${esc(s.name)}</div><div class="pm"><button class="minus" aria-label="minus"></button><div class="pts"><img alt="" src="${asset('brand','currency')}"><span>${pts(s.id)}</span></div><button class="plus" aria-label="plus"></button></div></div>`;
+  <div class="info"><div class="name">${esc(shortName(s,students()))}</div><div class="pm"><button class="minus" aria-label="minus"></button><div class="pts"><img alt="" src="${asset('brand','currency')}"><span>${pts(s.id)}</span></div><button class="plus" aria-label="plus"></button></div></div>`;
 }
 function renderGrid(){
   const g=$('#grid'),st=students();g.innerHTML='';
+  const cols=st.length>20?5:4,rows=Math.max(1,Math.ceil(st.length/cols));
+  g.className=cols===5?'c5':'';g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.style.gridTemplateRows=`repeat(${rows},${rows<5?'minmax(0,156px)':'1fr'})`;
   st.forEach((s,i)=>{
     const c=el('div','card'+(att(s.id)==='absent'?' absent':''),cardHTML(s,i));c.dataset.sid=s.id;c.dataset.k=att(s.id)+'|'+sup(s.id);
     const cv=$('canvas',c);canv[s.id]=cv;drawAvatar(cv,s.look);
@@ -393,10 +417,11 @@ function startData(){
     refresh();
   },err);
   unD=DB.watchDay(todayS(),d=>{S.day=d;if(S.cls)refresh()},err);
-  return ()=>{unC&&unC();unD&&unD()};
+  let unP=null;try{unP=DB.watchProfiles&&DB.watchProfiles(m=>{S.prof=m;if(S.cls)refresh()})}catch(e){}
+  return ()=>{unC&&unC();unD&&unD();unP&&unP()};
 }
 async function boot(){
-  $('#title').textContent=W.title;
+  $('#title').textContent=W.title;$('#title').style.fontSize=Math.min(50,Math.round(50*14/Math.max(W.title.length,14)))+'px';$('#title').style.whiteSpace='nowrap';
   if(!KM||!WORLDS[CLS]){showLock(!KM?'Open the board link from the teacher app.':'The design for this class is coming soon.');$('#pinRow').hidden=true;return}
   try{DB=await (window.__DB||realDB)()}catch(e){showLock('Could not load. Check the internet and reload.');$('#pinRow').hidden=true;return}
   let stop=null;

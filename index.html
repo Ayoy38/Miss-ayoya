@@ -189,7 +189,20 @@ window.FB={auth,onAuth:(cb)=>onAuthStateChanged(auth,cb),signIn:(e,p)=>signInWit
    try{await signOut(a2)}catch(e){}
    await setDoc(doc(wc('boards'),uid),{cls,ver,active:true,email,createdAt:Date.now()});
    return uid;
-  }
+  },
+  setRoster:(cls,data)=>setDoc(doc(wc('roster'),cls),data),
+  async createStudent(cls,sid,name,ver,pin){
+   const email='wp-'+cls.toLowerCase()+'-'+String(sid).toLowerCase().replace(/[^a-z0-9]/g,'')+'-'+ver+'@wonderly.app';
+   const app2=initializeApp(app.options,'wsadmin'+Date.now()+Math.floor(Math.random()*1e6));
+   const a2=getAuth(app2);
+   const c=await createUserWithEmailAndPassword(a2,email,pin+'#Wb9x');
+   const uid=c.user.uid;
+   try{await signOut(a2)}catch(e){}
+   await setDoc(doc(wc('students'),uid),{cls,sid,name,ver,pin,active:true,createdAt:Date.now()});
+   return uid;
+  },
+  setStudentActive:(id,active)=>setDoc(doc(wc('students'),id),{active},{merge:true}),
+  delMsg:id=>deleteDoc(doc(wc('messages'),id))
  };
 })();
 </script>
@@ -1304,20 +1317,27 @@ Object.assign(T,{
  wb_pub:['Update students on board','تحديث الطلاب على البورد'],wb_onboard:['students on the board','طالب على البورد'],wb_nopub:['Students are not on the board yet.','الطلاب لسه مش على البورد.'],
  wb_pts:['Points','النقاط'],wb_week:['This week','الأسبوع ده'],wb_today:['Today','النهارده'],wb_recent:['Recent on the board','آخر حاجات على البورد'],
  wb_short:['Password must be 4 or more characters','الباسورد لازم ٤ حروف أو أكتر'],wb_done:['Done','تم'],wb_fail:['Could not do it. Check the internet and the rules.','معرفتش أنفذ. اتأكدي من النت والقواعد.'],
- wb_noevents:['Nothing recorded yet.','لسه مفيش حاجة اتسجلت.']
+ wb_noevents:['Nothing recorded yet.','لسه مفيش حاجة اتسجلت.'],
+ wb_codes:['Student page and codes','صفحة الطلاب وأكوادهم'],wb_plink:['One link for all students','لينك واحد لكل الطلاب'],
+ wb_pcopy:['Copy student link','نسخ لينك الطلاب'],wb_have:['students have a code','طالب عندهم كود'],wb_mk:['Create codes','إنشاء الأكواد'],
+ wb_newcode:['New code','كود جديد'],wb_codeinfo:['Give each student their own code. They choose their name and type it.','اديلي كل طالب كوده. هو بيختار اسمه ويكتبه.'],
+ wb_msgs:['Messages from students','رسائل الطلاب'],wb_nomsg:['No messages yet.','مفيش رسائل لسه.'],wb_del:['Delete','مسح'],
+ wb_rules2:['Student rules (part 2) are not published yet.','قواعد الطلاب (الجزء التاني) لسه مش منشورة.'],wb_print:['Print','طباعة'],wb_working:['Working… do not close the page','شغالة… ما تقفليش الصفحة']
 });
 NAV.splice(NAV.findIndex(n=>n[0]==='settings'),0,['wonderly','🥷']);
-let WB={classes:{},boards:[],events:[],days:{},err:false,got:{}},wbUn=[],wbBusy=false;
+let WB={classes:{},boards:[],events:[],days:{},students:[],messages:[],err:false,err2:false,got:{}},wbUn=[],wbBusy=false;
 const wbSunday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d};
 function wbStart(){
   wbStop();if(!window.FB||!FB.wb)return;
-  WB={classes:{},boards:[],events:[],days:{},err:false,got:{}};
+  WB={classes:{},boards:[],events:[],days:{},students:[],messages:[],err:false,err2:false,got:{}};
   const since=ymd(new Date(Date.now()-30*864e5));
-  const L=(sub,q,fn)=>FB.wb.listen(sub,(a,e)=>{if(e){WB.err=true}else{WB.err=false;fn(a)}WB.got[sub]=1;wbAfter()},q);
+  const L=(sub,q,fn)=>FB.wb.listen(sub,(a,e)=>{const k=(sub==='students'||sub==='messages')?'err2':'err';if(e){WB[k]=true}else{WB[k]=false;fn(a)}WB.got[sub]=1;wbAfter()},q);
   wbUn=[L('classes',null,a=>{WB.classes={};a.forEach(x=>WB.classes[x.id]=x)}),
         L('boards',null,a=>{WB.boards=a}),
         L('events',['at','>=',wbSunday().getTime()],a=>{WB.events=a.sort((x,y)=>y.at-x.at)}),
-        L('days',['date','>=',since],a=>{WB.days={};a.forEach(x=>WB.days[x.id]=x)})];
+        L('days',['date','>=',since],a=>{WB.days={};a.forEach(x=>WB.days[x.id]=x)}),
+        L('students',null,a=>{WB.students=a}),
+        L('messages',null,a=>{WB.messages=a.sort((x,y)=>y.at-x.at)})];
 }
 function wbStop(){wbUn.forEach(u=>{try{u&&u()}catch(e){}});wbUn=[]}
 function wbAfter(){wbMirror();wbSync();if(view==='wonderly'){const a=document.activeElement;if(a&&a.id==='wb-pin')return;render()}}
@@ -1335,8 +1355,11 @@ function wbDay(cls,date,r){if(!window.FB||!FB.wb||!WB.classes[cls])return;try{FB
 const wbH=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
 const wbLook=id=>{const h=wbH(id);return {base:'b0'+(1+h%4),outfit:'0'+(1+(h>>3)%5)}};
 function wbList(cls){const old={};((WB.classes[cls]||{}).students||[]).forEach(s=>old[s.id]=s);return students(cls).map(s=>({id:s.id,name:s.name,look:(old[s.id]&&old[s.id].look)||wbLook(s.id)}))}
+const wbShort=(s,all)=>{const p=String(s.name||'').trim().split(/\s+/),f=p[0]||'';const dup=all.filter(x=>x.id!==s.id&&String(x.name||'').trim().split(/\s+/)[0].toLowerCase()===f.toLowerCase()).length;return dup&&p[1]?f+' '+p[1][0]+'.':f};
+const wbVer=(cls,sid)=>WB.students.filter(x=>x.cls===cls&&x.sid===sid&&x.active).reduce((m,x)=>Math.max(m,+x.ver||0),0);
+async function wbRoster(cls){const all=students(cls);await FB.wb.setRoster(cls,{cls,students:all.map(s=>({id:s.id,n:wbShort(s,all),v:wbVer(cls,s.id)})),updatedAt:Date.now()})}
 async function wbPublish(cls){
-  try{await FB.wb.setClass(cls,{cls,students:wbList(cls),updatedAt:Date.now()});return true}catch(e){toast(tr('wb_fail'));return false}
+  try{await FB.wb.setClass(cls,{cls,students:wbList(cls),updatedAt:Date.now()});try{await wbRoster(cls)}catch(e){}return true}catch(e){toast(tr('wb_fail'));return false}
 }
 function wbSync(){
   if(wbBusy||!loaded||!WB.got.classes)return;
@@ -1345,6 +1368,7 @@ function wbSync(){
     if(a!==b&&classes().some(c=>c.code===cls)){wbBusy=true;wbPublish(cls).finally(()=>{wbBusy=false});break}
   }
 }
+const wbPLink=()=>location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')+'student.html';
 const wbLink=b=>location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')+'board.html?k='+b.cls.toLowerCase()+'-'+b.ver;
 function vWonder(){
   if(!classes().length)return needCls();
@@ -1361,10 +1385,39 @@ function vWonder(){
   const rows=cd?sts.map(s=>{const t=dd&&dd.r&&dd.r[s.id],x=AT[t];return `<div class="line"><span class="nm">${esc(s.name)}${x?` <span class="pill ${x[1]}">${tr(x[0])}</span>`:''}</span><span class="small muted">${tr('wb_week')} ${wk[s.id]>0?'+':''}${wk[s.id]||0} · <b>${tr('wb_pts')} ${pts[s.id]||0}</b></span></div>`}).join(''):'';
   const nm={};sts.forEach(s=>nm[s.id]=s.name);
   const rec=WB.events.filter(e=>e.cls===fc).slice(0,12).map(e=>`<div class="line"><span>${esc(nm[e.sid]||'?')} <span class="muted small">${esc(e.why||'')}</span></span><b>${e.v>0?'+':''}${e.v}</b></div>`).join('');
-  return `<div class="panel"><h2>🥷 ${tr('wonderly')}</h2>${sel}<div style="margin:10px 0">${boardCard}</div>${pubCard}</div>`+
+  const have={};WB.students.filter(x=>x.cls===fc&&x.active).forEach(x=>{if(!have[x.sid]||x.ver>have[x.sid].ver)have[x.sid]=x});
+  const nHave=sts.filter(s=>have[s.id]).length;
+  const codeRows=sts.map(s=>`<div class="line"><span class="nm">${esc(s.name)}</span><span><b dir="ltr" style="font-size:20px;letter-spacing:2px">${have[s.id]?esc(have[s.id].pin):'—'}</b> ${have[s.id]?`<button class="btn" data-act="wb-newcode" data-s="${esc(s.id)}">${tr('wb_newcode')}</button>`:''}</span></div>`).join('');
+  const codesCard=`<div class="panel" style="margin-top:12px"><h2>🔑 ${tr('wb_codes')}</h2>${WB.err2?`<div class="empty">${tr('wb_rules2')}</div>`:`<div class="small muted">${tr('wb_plink')}</div><div class="line" style="border:0"><code style="word-break:break-all;direction:ltr">${esc(wbPLink())}</code></div><button class="btn pri" data-act="wb-pcopy">${tr('wb_pcopy')}</button><div class="small muted" style="margin:10px 0">${tr('wb_codeinfo')}</div><div class="line" style="border:0"><span>${nHave}/${sts.length} ${tr('wb_have')}</span><button class="btn${nHave<sts.length?' pri':''}" data-act="wb-mkcodes">${tr('wb_mk')}</button></div>${codeRows}<button class="btn" data-act="wb-print" style="margin-top:8px">${tr('wb_print')}</button>`}</div>`;
+  const msgRows=WB.messages.slice(0,40).map(m=>`<div class="line" style="align-items:flex-start"><span><b>${esc(m.name||'?')}</b> <span class="muted small">${esc(m.cls||'')} · ${new Date(m.at).toLocaleString()}</span><br>${esc(m.text||'')}</span><button class="btn" data-act="wb-delmsg" data-s="${esc(m.id)}">${tr('wb_del')}</button></div>`).join('');
+  const msgCard=`<div class="panel" style="margin-top:12px"><h2>✉️ ${tr('wb_msgs')}</h2>${WB.err2?'':(msgRows||`<div class="empty">${tr('wb_nomsg')}</div>`)}</div>`;
+  return `<div class="panel"><h2>🥷 ${tr('wonderly')}</h2>${sel}<div style="margin:10px 0">${boardCard}</div>${pubCard}</div>`+codesCard+msgCard+
     (cd?`<div class="panel" style="margin-top:12px"><h2>${tr('wb_pts')}</h2>${rows}</div><div class="panel" style="margin-top:12px"><h2>${tr('wb_recent')}</h2>${rec||`<div class="empty">${tr('wb_noevents')}</div>`}</div>`:'');
 }
 async function wbAct(a,el){
+  if(a==='wb-pcopy'){try{await navigator.clipboard.writeText(wbPLink());toast(tr('wb_copied'))}catch(e){prompt('',wbPLink())}return}
+  if(a==='wb-print'){window.print();return}
+  if(a==='wb-delmsg'){try{await FB.wb.delMsg(el.dataset.s)}catch(e){toast(tr('wb_fail'))}return}
+  if(a==='wb-mkcodes'||a==='wb-newcode'){
+    if(wbBusy)return;wbBusy=true;
+    try{
+      const all=students(fc),list=a==='wb-newcode'?all.filter(s=>s.id===el.dataset.s):all.filter(s=>!wbVer(fc,s.id));
+      if(list.length>3)toast(tr('wb_working'));
+      let done=0;
+      for(const s of list){
+        let ver=WB.students.filter(x=>x.cls===fc&&x.sid===s.id).reduce((m,x)=>Math.max(m,+x.ver||0),0)+1;
+        const pin=String(Math.floor(1000+Math.random()*9000)),olds=WB.students.filter(x=>x.cls===fc&&x.sid===s.id&&x.active);
+        for(let t=0;t<3;t++){
+          try{await FB.wb.createStudent(fc,s.id,s.name,ver,pin);for(const o of olds)await FB.wb.setStudentActive(o.id,false);done++;break}
+          catch(e){if(e&&e.code==='auth/email-already-in-use'){ver++;continue}throw e}
+        }
+        await new Promise(r=>setTimeout(r,250));
+      }
+      WB.students=WB.students.slice();
+      setTimeout(()=>wbPublish(fc),600);toast(tr('wb_done')+' ('+done+')');
+    }catch(e){toast(tr('wb_fail')+' ('+(e&&e.code||'')+')')}
+    wbBusy=false;return;
+  }
   if(a==='wb-new'){sub.wbNew=true;return render()}
   if(a==='wb-cancel'){sub.wbNew=false;return render()}
   if(a==='wb-pub'){if(await wbPublish(fc))toast(tr('wb_done'));return}
