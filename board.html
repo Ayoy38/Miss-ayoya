@@ -427,6 +427,7 @@ async function boot(){
   let stop=null;
   DB.onAuth(u=>{
     if(stop){stop();stop=null}
+    if(u&&u.email&&u.email!=='wb-'+CLS.toLowerCase()+'-'+VER+'@wonderly.app'){DB.logout();return}
     if(u){$('#lock').hidden=true;stop=startData()}else showLock('');
   });
   addEventListener('online',()=>{S.online=true;setSync()});addEventListener('offline',()=>{S.online=false;setSync()});
