@@ -27,7 +27,8 @@ h1{font:900 28px/1.1 var(--ffs)}
 /* panels from the world skin */
 .panel{border-style:solid;border-width:46px;border-image:url(@P@skin-panel-note.png) 80 fill/46px stretch;padding:22px 12px 8px 22px;color:var(--ink);filter:drop-shadow(0 6px 10px #0008);margin:10px 0 18px}
 .panel h2{font:900 21px/1.1 var(--ffs);color:var(--hd);text-align:center;margin:2px 0 12px}
-.big{border-image:url(@P@skin-panel-main.png) 120 fill/60px stretch;border-width:60px;padding:74px 16px 10px}
+#app{container-type:inline-size}
+.big{--k:calc(100cqw / 900);border-width:calc(var(--bT) * var(--k)) calc(var(--bR) * var(--k)) calc(var(--bB) * var(--k)) calc(var(--bL) * var(--k));border-image-source:url(@P@skin-panel-main.png);border-image-slice:var(--sT) var(--sR) var(--sB) var(--sL) fill;border-image-width:calc(var(--sT) * var(--k)) calc(var(--sR) * var(--k)) calc(var(--sB) * var(--k)) calc(var(--sL) * var(--k));border-image-repeat:stretch;padding:calc(62 * var(--k)) 10px calc(48 * var(--k))}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:60px;border:0;border-style:solid;border-width:0 32px;border-image:url(@P@skin-btn_green.png) 0 70 fill/0 32px stretch;font:900 20px/1 var(--ff);color:#fff;text-shadow:0 2px 0 #0008;background:none;margin:6px 0}
 .btn:active{border-image-source:url(@P@skin-btn_green_pressed.png)}
 .btn.red{border-image-source:url(@P@skin-btn_red.png)}
@@ -73,7 +74,11 @@ h1{font:900 28px/1.1 var(--ffs)}
 .tab.on{border-image-source:url(@P@skin-pill_selected.png);color:#2a1206}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .op{position:relative;aspect-ratio:1;border:3px solid #d9b46a;border-radius:16px;background:#34457a;padding:0;overflow:hidden;color:#fff}
-.op canvas{width:100%;height:100%;display:block}
+.op canvas{width:100%;height:100%;display:block;object-fit:contain}
+.pv2{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:2px 0 10px}
+.pv2 .full{width:min(42vw,190px);aspect-ratio:2/3;height:auto;border-radius:18px;background:radial-gradient(circle at 50% 30%,#fff4 0,#fff0 70%),#34457a;border:4px solid #f6dc8c;box-shadow:0 8px 18px #0009}
+.pv2 .bust{width:min(36vw,150px);aspect-ratio:1;height:auto;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff4 0,#fff0 70%),#34457a;border:4px solid #f6dc8c;box-shadow:0 8px 18px #0009}
+.pv2 .bust.fr,.hero canvas.nofr{border:0;border-radius:18px;background:none;box-shadow:none}
 .op.on{border-color:#fff;box-shadow:0 0 0 4px #ffd35a,0 0 16px #ffd35a}
 .op.lock{filter:grayscale(.8) brightness(.7)}
 .op .l{position:absolute;right:4px;top:4px;width:30px;height:30px}
@@ -100,10 +105,10 @@ textarea{width:100%;min-height:150px;border:3px solid var(--gold);border-radius:
 const CFG={"apiKey":"AIzaSyDRrJAOQIo-JxPpkjAa9K9rQNJpXYeSDOg","authDomain":"gen-lang-client-0244358424.firebaseapp.com","projectId":"gen-lang-client-0244358424","storageBucket":"gen-lang-client-0244358424.firebasestorage.app","messagingSenderId":"1092035885523","appId":"1:1092035885523:web:a508545f427ebf84491726"};
 const DBID='ai-studio-missayoya-a965264c-05aa-42db-8bc3-acf9ab540f4e',TUID='mzQhhrFvayMYMUOFPcsd851HcUh2',FBV='10.14.1';
 const WORLDS={
- '4A':{pre:'jungle',title:'Jungle Adventure',c1:'#1f5a3f',c2:'#0e3022',gold:'#e8c35a',ink:'#2d2a12',ink2:'#5d5a34',hd:'#14532d'},
- '4B':{pre:'ninja',title:'My Ninjas',c1:'#27386b',c2:'#141d40',gold:'#e8b94a',ink:'#3a1d1d',ink2:'#6b4a44',hd:'#8f1d2c'},
- '4C':{pre:'cloud',title:'Cloud Kingdom',c1:'#4a63a8',c2:'#28386f',gold:'#f2d27a',ink:'#2e2a5c',ink2:'#5a5a86',hd:'#4a2a8a'},
- '6A':{pre:'wonder',title:'Wonderland',c1:'#6a3f93',c2:'#3a1f5e',gold:'#f0c060',ink:'#3f2250',ink2:'#6e5280',hd:'#7b2d86'}};
+ '4A':{pre:'jungle',title:'Jungle Adventure',c1:'#1f5a3f',c2:'#0e3022',gold:'#e8c35a',ink:'#2d2a12',ink2:'#5d5a34',hd:'#14532d',ps:[230,230,240,230,130,120,100,120]},
+ '4B':{v2:1,pre:'ninja',title:'My Ninjas',c1:'#27386b',c2:'#141d40',gold:'#e8b94a',ink:'#3a1d1d',ink2:'#6b4a44',hd:'#8f1d2c',ps:[370,170,160,170,170,95,75,95]},
+ '4C':{pre:'cloud',title:'Cloud Kingdom',c1:'#4a63a8',c2:'#28386f',gold:'#f2d27a',ink:'#2e2a5c',ink2:'#5a5a86',hd:'#4a2a8a',ps:[200,170,270,170,135,100,90,100]},
+ '6A':{pre:'wonder',title:'Wonderland',c1:'#6a3f93',c2:'#3a1f5e',gold:'#f0c060',ink:'#3f2250',ink2:'#6e5280',hd:'#7b2d86',ps:[262,250,322,250,120,105,135,105]}};
 const JOBS=[['board-manager','Board Manager'],['clean-up-captain','Clean-up Captain'],['kindness-captain','Kindness Captain'],['line-leader','Line Leader'],['materials-manager','Materials Manager'],['recorder','Recorder'],['seat-checker','Seat Checker'],['teachers-assistant',"Teacher's Assistant"]];
 const fmtDay=ms=>{const d=new Date(ms);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 const SUPT={none:['Not checked yet',''],brought:['Brought it','ok'],incomplete:['Something is missing','warn'],forgot:['Did not bring','bad'],took:['Used the teacher\'s','warn']};
@@ -121,7 +126,7 @@ const TPL=document.getElementById('app').ownerDocument.querySelector('style').te
 function applyWorld(c){
   CLS=c;W=WORLDS[c]||null;const pf=W?'wb-'+W.pre+'-':'wb-ninja-';
   const st=document.querySelector('style');st.textContent=TPL.replace(/@P@/g,pf);
-  if(W){const r=document.documentElement.style;r.setProperty('--c1',W.c1);r.setProperty('--c2',W.c2);r.setProperty('--gold',W.gold);r.setProperty('--ink',W.ink);r.setProperty('--ink2',W.ink2);r.setProperty('--hd',W.hd);
+  if(W){const r=document.documentElement.style;r.setProperty('--c1',W.c1);r.setProperty('--c2',W.c2);r.setProperty('--gold',W.gold);r.setProperty('--ink',W.ink);r.setProperty('--ink2',W.ink2);r.setProperty('--hd',W.hd);['sT','sR','sB','sL','bT','bR','bB','bL'].forEach((n,i)=>r.setProperty('--'+n,W.ps[i]));
     document.body.style.backgroundImage=`linear-gradient(#0008,#000a),url(${pf}bg-profile.webp)`}
   else document.body.style.backgroundImage='linear-gradient(#1b1240,#0b0a1c)';
 }
@@ -130,10 +135,12 @@ const A=(g,n,e)=>`wb-${W.pre}-${g}-${n}.${e||'png'}`;
 const imgs={};
 const load=u=>imgs[u]||(imgs[u]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}));
 const ch=n=>A('char',n);
-async function draw(cv,look,size){
-  look=look||{};const x=(p,v)=>v?`${p}_${v}`:null;
-  const names=[x('acc_back',look.back),'base_'+(look.base||'b01'),x('outfit',look.outfit),x('acc_face',look.face),x('acc_head',look.head),x('acc_hand',look.hand),'hand_fist',x('fx',look.fx)].filter(Boolean);
+async function draw(cv,look,size,mode){
+  look=look||{};const x=(p,v)=>v?`${p}_${v}`:null,v2=W&&W.v2;
+  const names=(v2?[x('acc_back',look.back),'base_'+(look.base||'b01'),x('outfit',look.outfit),'hand_fist',x('acc_face',look.face),x('acc_head',look.head),x('acc_hand',look.hand),x('fx',look.fx)]:[x('acc_back',look.back),'base_'+(look.base||'b01'),x('outfit',look.outfit),x('acc_face',look.face),x('acc_head',look.head),x('acc_hand',look.hand),'hand_fist',x('fx',look.fx)]).filter(Boolean);
   const im=await Promise.all(names.map(n=>load(ch(n)))),fr=look.frame?await load(ch('frame_'+look.frame)):null;
+  if(v2){const full=mode==='full',w=size||400;cv.width=w;cv.height=full?Math.round(w*1.5):w;const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
+    im.forEach(i=>{if(!i)return;if(full)c.drawImage(i,0,0,cv.width,cv.height);else c.drawImage(i,0,0,1024,1024,0,0,w,w)});if(fr&&!full)c.drawImage(fr,0,0,w,w);return}
   cv.width=cv.height=size||400;const k=cv.width/400,c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
   im.forEach(i=>i&&c.drawImage(i,-56*k,-20*k,512*k,640*k));if(fr)c.drawImage(fr,0,0,400*k,400*k);
 }
@@ -232,7 +239,7 @@ function showHome(){
    <p><b>Jobs</b></p><p>New jobs every week. Nobody has the same job two weeks in a row until everyone had a turn.</p>
    <p><b>My character</b></p><p>Open Me to pick your hero, outfit and more. Tap Save.</p></div></div>
   <button class="link" id="out">Not you? Switch student</button>`;
-  draw($('.hero canvas'),look,400);
+  draw($('.hero canvas'),look,400);$('.hero canvas').classList.toggle('nofr',!!look.frame);
   $('#out').onclick=async()=>{stopWatch();try{await DB.logout()}catch(e){}showPick()};
 }
 function showGrades(){
@@ -252,17 +259,17 @@ function showGrades(){
    ${at.length?`<div class="row"><img alt="" src="${A('icons','rewards')}"><div style="flex:1"><div class="t">Attitude, newest first</div><b style="color:#c78a10;letter-spacing:2px">${at.join('<br>')}</b></div></div>`:''}</div>`;
 }
 function showChar(){
-  S.view='char';setNav('char');const cur=S.draft||(S.draft=Object.assign({},myLook()));const [key,,opts,locked]=CATS[S.tab];
-  app.innerHTML=`<div class="pv${cur.frame?' fr':''}"><canvas></canvas></div>
-  <div class="tabs">${CATS.map((c,i)=>`<button class="tab${i===S.tab?' on':''}" data-i="${i}">${c[1]}</button>`).join('')}</div>
+  S.view='char';setNav('char');const cur=S.draft||(S.draft=Object.assign({},myLook()));const CT=(W&&W.v2)?CATS.map(c=>c[0]==='base'?['base','Hero',['b01','b02','b03','b04'],[]]:c):CATS;const [key,,opts,locked]=CT[S.tab];
+  app.innerHTML=`${(W&&W.v2)?`<div class="pv2"><canvas class="full"></canvas><canvas class="bust${cur.frame?' fr':''}"></canvas></div>`:`<div class="pv${cur.frame?' fr':''}"><canvas></canvas></div>`}
+  <div class="tabs">${CT.map((c,i)=>`<button class="tab${i===S.tab?' on':''}" data-i="${i}">${c[1]}</button>`).join('')}</div>
   <div class="opts">${opts.map(o=>{const on=(cur[key]||'')===o,lk=locked.includes(o);return `<button class="op${on?' on':''}${lk?' lock':''}" data-o="${o}">${o===''?'<div class="none">None</div>':'<canvas></canvas>'}${lk?`<img class="l" alt="" src="${A('skin','lock')}">`:''}</button>`}).join('')}</div>
   <button class="btn" id="save" style="margin-top:14px">Save my character</button>`;
-  draw($('.pv canvas'),cur,400);
+  if(W&&W.v2){draw($('.pv2 .full'),cur,400,'full');draw($('.pv2 .bust'),cur,400)}else draw($('.pv canvas'),cur,400);
   app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.tab=+b.dataset.i;showChar()});
   app.querySelectorAll('.op').forEach(b=>{const o=b.dataset.o,t=Object.assign({},cur);if(o)t[key]=o;else delete t[key];
-    const cv=$('canvas',b);if(cv){const small=Object.assign({},t);draw(cv,small,200)}
+    const cv=$('canvas',b);if(cv){const small=Object.assign({},t);draw(cv,small,200,['outfit','back','hand','fx'].includes(key)?'full':'bust')}
     b.onclick=()=>{if(locked.includes(o)){toast('Locked. Keep earning points!');return}if(o)cur[key]=o;else delete cur[key];showChar()}});
-  $('#save').onclick=async()=>{$('#save').disabled=true;try{await DB.saveLook(DB.uid(),S.me.cls,S.me.sid,cur);S.draft=null;toast('Saved!');showHome()}catch(e){$('#save').disabled=false;toast('Could not save. Try again.')}};
+  $('#save').onclick=async()=>{$('#save').disabled=true;try{await DB.saveLook(DB.uid(),S.me.cls,S.me.sid,cur);S.draft=null;toast('Saved!');showHome()}catch(e){$('#save').disabled=false;toast('Could not save ('+((e&&(e.code||e.message))||'error')+'). Show this to Miss Ayoya.')}};
 }
 function showMail(){
   S.view='mail';setNav('mail');

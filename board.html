@@ -175,7 +175,7 @@ const CFG={"apiKey":"AIzaSyDRrJAOQIo-JxPpkjAa9K9rQNJpXYeSDOg","authDomain":"gen-
 const DBID='ai-studio-missayoya-a965264c-05aa-42db-8bc3-acf9ab540f4e', TUID='mzQhhrFvayMYMUOFPcsd851HcUh2', FBV='10.14.1';
 const WORLDS={
  '4A':{pre:'jungle',title:'4A \u00b7 Jungle Adventure',c1:'#1f5a3fdd',c2:'#0e3022e6',gold:'#e8c35a',ink:'#2d2a12',hd:'#14532d'},
- '4B':{pre:'ninja',title:'4B \u00b7 My Ninjas',c1:'#27386bdd',c2:'#141d40e6',gold:'#e8b94a',ink:'#3a1d1d',hd:'#8f1d2c'},
+ '4B':{v2:1,pre:'ninja',title:'4B \u00b7 My Ninjas',c1:'#27386bdd',c2:'#141d40e6',gold:'#e8b94a',ink:'#3a1d1d',hd:'#8f1d2c'},
  '4C':{pre:'cloud',title:'4C \u00b7 Cloud Kingdom',c1:'#4a63a8dd',c2:'#28386fe6',gold:'#f2d27a',ink:'#2e2a5c',hd:'#4a2a8a'},
  '6A':{pre:'wonder',title:'6A \u00b7 Wonderland',c1:'#6a3f93dd',c2:'#3a1f5ee6',gold:'#f0c060',ink:'#3f2250',hd:'#7b2d86'}};
 const asset=(g,n,e)=>`wb-${W.pre}-${g}-${n}.${e||'png'}`;
@@ -240,13 +240,15 @@ const load=n=>imgC[n]||(imgC[n]=new Promise(r=>{const i=new Image();i.onload=()=
 const ch=n=>asset('char',n);
 function layers(l,g){
   const x=(p,v)=>v?`${p}_${v}`:null;
+  if(W.v2)return [x('acc_back',l.back),'base_'+(l.base||'b01'),x('outfit',l.outfit),g||'hand_fist',x('acc_face',l.face),x('acc_head',l.head),x('acc_hand',l.hand),x('fx',l.fx)].filter(Boolean);
   return [x('acc_back',l.back),'base_'+(l.base||'b01'),x('outfit',l.outfit),x('acc_face',l.face),x('acc_head',l.head),x('acc_hand',l.hand),g||'hand_fist',x('fx',l.fx)].filter(Boolean);
 }
 async function drawAvatar(cv,look,gesture){
   look=look||{};const names=layers(look,gesture),imgs=await Promise.all(names.map(n=>load(ch(n))));
   const fr=look.frame?await load(ch('frame_'+look.frame)):null;
   cv.width=cv.height=400;const c=cv.getContext('2d');c.clearRect(0,0,400,400);
-  imgs.forEach(i=>i&&c.drawImage(i,-56,-20,512,640));if(fr)c.drawImage(fr,0,0,400,400);
+  if(W.v2){imgs.forEach(i=>i&&c.drawImage(i,0,0,1024,1024,0,0,400,400))}else imgs.forEach(i=>i&&c.drawImage(i,-56,-20,512,640));
+  if(fr)c.drawImage(fr,0,0,400,400);
 }
 
 /* ---------- derived data ---------- */
