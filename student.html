@@ -7,9 +7,9 @@
 <title>Wonderly</title>
 <link rel="icon" href="wb-appicon.png">
 <link rel="apple-touch-icon" href="wb-appicon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Noto+Serif+Display:wght@700;900&family=Noto+Sans+Arabic:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Noto+Sans+Arabic:wght@600;800&display=swap">
 <style>
-:root{--ff:"Lato","Noto Sans Arabic",system-ui,sans-serif;--ffs:"Noto Serif Display",Georgia,serif;--c1:#27386b;--c2:#141d40;--gold:#e8b94a;--ink:#3b2412}
+:root{--ff:"Nunito","Noto Sans Arabic",system-ui,sans-serif;--ffs:"Fredoka","Nunito",system-ui,sans-serif;--c1:#27386b;--c2:#141d40;--gold:#e8b94a;--ink:#2e2a5c;--ink2:#5a5a86;--hd:#4a2a8a}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%;background:#0e1126;color:#fff;font-family:var(--ff)}
 body{background-color:#0e1126;background-size:cover;background-position:center top;background-attachment:fixed}
@@ -25,8 +25,8 @@ h1{font:900 28px/1.1 var(--ffs)}
 .wc span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;background:linear-gradient(transparent,#000d);font:900 17px/1.15 var(--ff);text-shadow:0 2px 4px #000}
 .wc small{display:block;font:700 13px/1.2 var(--ff);color:#ffe9b0}
 /* panels from the world skin */
-.panel{border-style:solid;border-width:46px;border-image:url(@P@skin-panel-note.png) 80 fill/46px stretch;padding:22px 12px 8px 22px;color:#4a2d18;filter:drop-shadow(0 6px 10px #0008);margin:10px 0 18px}
-.panel h2{font:900 21px/1.1 var(--ffs);color:#5a1d1d;text-align:center;margin:2px 0 12px}
+.panel{border-style:solid;border-width:46px;border-image:url(@P@skin-panel-note.png) 80 fill/46px stretch;padding:22px 12px 8px 22px;color:var(--ink);filter:drop-shadow(0 6px 10px #0008);margin:10px 0 18px}
+.panel h2{font:900 21px/1.1 var(--ffs);color:var(--hd);text-align:center;margin:2px 0 12px}
 .big{border-image:url(@P@skin-panel-main.png) 120 fill/60px stretch;border-width:60px;padding:74px 16px 10px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:60px;border:0;border-style:solid;border-width:0 32px;border-image:url(@P@skin-btn_green.png) 0 70 fill/0 32px stretch;font:900 20px/1 var(--ff);color:#fff;text-shadow:0 2px 0 #0008;background:none;margin:6px 0}
 .btn:active{border-image-source:url(@P@skin-btn_green_pressed.png)}
@@ -46,21 +46,21 @@ h1{font:900 28px/1.1 var(--ffs)}
 .hero canvas{width:132px;height:132px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff4 0,#fff0 70%),#34457a;border:4px solid #f6dc8c;box-shadow:0 6px 14px #0009}
 .hero.fr canvas{border:0;border-radius:0;background:none;box-shadow:none}
 .hero h1{text-shadow:0 3px 0 #0008,0 0 14px #0008;overflow-wrap:anywhere}
-.pill{display:inline-flex;align-items:center;gap:8px;height:56px;margin-top:8px;border:0;border-style:solid;border-width:0 34px;border-image:url(@P@skin-pill.png) 0 48 fill/0 34px stretch;font:900 28px/1 var(--ff);color:#3b2412;padding-left:30px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:56px;margin-top:8px;border:0;border-style:solid;border-width:0 34px;border-image:url(@P@skin-pill.png) 0 48 fill/0 34px stretch;font:900 28px/1 var(--ff);color:var(--ink);padding-left:30px}
 .pill img{width:34px;height:34px}
-.pill small{font:800 15px/1 var(--ff);color:#7a5a3c}
+.pill small{font:800 15px/1 var(--ff);color:var(--ink2)}
 .row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:2px dashed #b8946a66}
 .row:last-child{border-bottom:0}
 .row img{width:46px;height:46px;flex:none}
-.row b{font:900 19px/1.15 var(--ff);color:#8a1f1f}
-.row .t{font:800 14px/1.2 var(--ff);color:#7a5a3c}
+.row b{font:900 19px/1.15 var(--ff);color:var(--hd)}
+.row .t{font:800 14px/1.2 var(--ff);color:var(--ink2)}
 .tag{display:inline-block;border-radius:999px;padding:5px 12px;font:900 15px/1 var(--ff);color:#fff;background:#6b7499}
 .tag.ok{background:#2f9a44}.tag.warn{background:#d98a14}.tag.bad{background:#c83a3a}
-.job{display:flex;align-items:center;gap:8px;font:800 15px/1.2 var(--ff);padding:5px 0;color:#5a3a22}
-.job img{width:36px;height:36px}.job b{margin-left:auto;color:#8a1f1f}.job.me{background:#ffd35a55;border-radius:12px;padding:5px 8px}
+.job{display:flex;align-items:center;gap:8px;font:800 15px/1.2 var(--ff);padding:5px 0;color:var(--ink)}
+.job img{width:36px;height:36px}.job b{margin-left:auto;color:var(--hd)}.job.me{background:#ffd35a55;border-radius:12px;padding:5px 8px}
 /* nav */
 #nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:2px;padding:6px 8px max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#000a 40%)}
-.nv{flex:1;max-width:180px;height:70px;border:0;border-style:solid;border-width:0 30px;border-image:url(@P@skin-nav.png) 0 60 fill/0 30px stretch;background:none;font:900 14px/1 var(--ff);color:#4a2412;text-shadow:0 1px 0 #fff8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding-top:2px}
+.nv{flex:1;max-width:180px;height:70px;border:0;border-style:solid;border-width:0 30px;border-image:url(@P@skin-nav.png) 0 60 fill/0 30px stretch;background:none;font:900 14px/1 var(--ff);color:var(--ink);text-shadow:0 1px 0 #fff8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding-top:2px}
 .nv img{width:30px;height:30px}
 .nv.on{border-image-source:url(@P@skin-nav_selected.png);transform:translateY(-4px)}
 /* character */
@@ -69,7 +69,7 @@ h1{font:900 28px/1.1 var(--ffs)}
 .pv.fr canvas{border:0;border-radius:0;background:none;box-shadow:none}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;height:44px;padding:0 16px;border:0;border-style:solid;border-width:0 24px;border-image:url(@P@skin-pill.png) 0 48 fill/0 24px stretch;background:none;font:900 15px/1 var(--ff);color:#5a3a22}
+.tab{flex:none;height:44px;padding:0 16px;border:0;border-style:solid;border-width:0 24px;border-image:url(@P@skin-pill.png) 0 48 fill/0 24px stretch;background:none;font:900 15px/1 var(--ff);color:var(--ink)}
 .tab.on{border-image-source:url(@P@skin-pill_selected.png);color:#2a1206}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .op{position:relative;aspect-ratio:1;border:3px solid #d9b46a;border-radius:16px;background:#34457a;padding:0;overflow:hidden;color:#fff}
@@ -80,11 +80,16 @@ h1{font:900 28px/1.1 var(--ffs)}
 .op .n{position:absolute;left:0;right:0;bottom:0;background:#000a;font:800 12px/1 var(--ff);padding:4px 0}
 .none{display:flex;align-items:center;justify-content:center;height:100%;font:900 15px/1 var(--ff);background:#34457a}
 textarea{width:100%;min-height:150px;border:3px solid var(--gold);border-radius:14px;background:#fffdf4;font:700 18px/1.4 var(--ff);padding:12px;color:var(--ink);resize:vertical;outline:none}
-.cnt{text-align:right;font:800 13px/1 var(--ff);color:#7a5a3c;margin-top:4px}
+.cnt{text-align:right;font:800 13px/1 var(--ff);color:var(--ink2);margin-top:4px}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#000d;border:2px solid var(--gold);border-radius:14px;padding:12px 18px;font:900 17px/1 var(--ff);z-index:9;max-width:90vw;text-align:center}
 .center{text-align:center}
-.small{font:700 14px/1.4 var(--ff);color:#7a5a3c}
-.rules p{font:700 15px/1.45 var(--ff);color:#4a2d18;margin:2px 0}.rules p b{font:900 16px/1.3 var(--ff);color:#8a1f1f;display:block;margin-top:8px}
+.small{font:700 14px/1.4 var(--ff);color:var(--ink2)}
+.top .tr{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:2px dashed #0002}.top .tr:last-child{border:0}
+.top .tr.me{background:#ffd96a55;border-radius:12px}
+.top .rk{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--ink);font:700 18px/34px var(--ffs);text-align:center}
+.top .tr b{flex:1;font:900 19px/1.1 var(--ff);color:var(--ink);overflow-wrap:anywhere}
+.top .tp{display:flex;align-items:center;gap:6px;font:900 22px/1 var(--ff);color:var(--hd)}.top .tp img{width:28px;height:28px}
+.rules p{font:700 15px/1.45 var(--ff);color:var(--ink);margin:2px 0}.rules p b{font:900 16px/1.3 var(--ff);color:var(--hd);display:block;margin-top:8px}
 </style>
 </head>
 <body>
@@ -95,15 +100,15 @@ textarea{width:100%;min-height:150px;border:3px solid var(--gold);border-radius:
 const CFG={"apiKey":"AIzaSyDRrJAOQIo-JxPpkjAa9K9rQNJpXYeSDOg","authDomain":"gen-lang-client-0244358424.firebaseapp.com","projectId":"gen-lang-client-0244358424","storageBucket":"gen-lang-client-0244358424.firebasestorage.app","messagingSenderId":"1092035885523","appId":"1:1092035885523:web:a508545f427ebf84491726"};
 const DBID='ai-studio-missayoya-a965264c-05aa-42db-8bc3-acf9ab540f4e',TUID='mzQhhrFvayMYMUOFPcsd851HcUh2',FBV='10.14.1';
 const WORLDS={
- '4A':{pre:'jungle',title:'Jungle Adventure',c1:'#1f5a3f',c2:'#0e3022',gold:'#e8c35a'},
- '4B':{pre:'ninja',title:'My Ninjas',c1:'#27386b',c2:'#141d40',gold:'#e8b94a'},
- '4C':{pre:'cloud',title:'Cloud Kingdom',c1:'#4a63a8',c2:'#28386f',gold:'#f2d27a'},
- '6A':{pre:'wonder',title:'Wonderland',c1:'#6a3f93',c2:'#3a1f5e',gold:'#f0c060'}};
+ '4A':{pre:'jungle',title:'Jungle Adventure',c1:'#1f5a3f',c2:'#0e3022',gold:'#e8c35a',ink:'#2d2a12',ink2:'#5d5a34',hd:'#14532d'},
+ '4B':{pre:'ninja',title:'My Ninjas',c1:'#27386b',c2:'#141d40',gold:'#e8b94a',ink:'#3a1d1d',ink2:'#6b4a44',hd:'#8f1d2c'},
+ '4C':{pre:'cloud',title:'Cloud Kingdom',c1:'#4a63a8',c2:'#28386f',gold:'#f2d27a',ink:'#2e2a5c',ink2:'#5a5a86',hd:'#4a2a8a'},
+ '6A':{pre:'wonder',title:'Wonderland',c1:'#6a3f93',c2:'#3a1f5e',gold:'#f0c060',ink:'#3f2250',ink2:'#6e5280',hd:'#7b2d86'}};
 const JOBS=[['board-manager','Board Manager'],['clean-up-captain','Clean-up Captain'],['kindness-captain','Kindness Captain'],['line-leader','Line Leader'],['materials-manager','Materials Manager'],['recorder','Recorder'],['seat-checker','Seat Checker'],['teachers-assistant',"Teacher's Assistant"]];
 const fmtDay=ms=>{const d=new Date(ms);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 const SUPT={none:['Not checked yet',''],brought:['Brought it','ok'],incomplete:['Something is missing','warn'],forgot:['Did not bring','bad'],took:['Used the teacher\'s','warn']};
 const ATTT={p:['Present','ok'],l:['Late','warn'],a:['Absent','bad']};
-const CATS=[['base','Hero',['b01','b02','b03','b04','b05','b06','b07','b08'],['b05','b06','b07','b08']],['outfit','Outfit',['01','02','03','04','05'],[]],['head','Hat',['','01','02','03'],[]],['face','Face',['','01'],[]],['back','Back',['','01'],[]],['hand','Hand',['','01','02'],[]],['frame','Frame',['','01','02','03','04'],[]],['fx','Sparkle',['','01','02'],[]]];
+const CATS=[['base','Hero',['b01','b02','b03','b04','b05','b06','b07','b08'],['b05','b06','b07','b08']],['outfit','Outfit',['','01','02','03','04','05'],[]],['head','Hat',['','01','02','03'],[]],['face','Face',['','01'],[]],['back','Back',['','01'],[]],['hand','Hand',['','01','02'],[]],['frame','Frame',['','01','02','03','04'],[]],['fx','Sparkle',['','01','02'],[]]];
 const $=(q,e=document)=>e.querySelector(q);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -116,7 +121,7 @@ const TPL=document.getElementById('app').ownerDocument.querySelector('style').te
 function applyWorld(c){
   CLS=c;W=WORLDS[c]||null;const pf=W?'wb-'+W.pre+'-':'wb-ninja-';
   const st=document.querySelector('style');st.textContent=TPL.replace(/@P@/g,pf);
-  if(W){const r=document.documentElement.style;r.setProperty('--c1',W.c1);r.setProperty('--c2',W.c2);r.setProperty('--gold',W.gold);
+  if(W){const r=document.documentElement.style;r.setProperty('--c1',W.c1);r.setProperty('--c2',W.c2);r.setProperty('--gold',W.gold);r.setProperty('--ink',W.ink);r.setProperty('--ink2',W.ink2);r.setProperty('--hd',W.hd);
     document.body.style.backgroundImage=`linear-gradient(#0008,#000a),url(${pf}bg-profile.webp)`}
   else document.body.style.backgroundImage='linear-gradient(#1b1240,#0b0a1c)';
 }
@@ -127,7 +132,7 @@ const load=u=>imgs[u]||(imgs[u]=new Promise(r=>{const i=new Image();i.onload=()=
 const ch=n=>A('char',n);
 async function draw(cv,look,size){
   look=look||{};const x=(p,v)=>v?`${p}_${v}`:null;
-  const names=[x('acc_back',look.back),'base_'+(look.base||'b01'),'outfit_'+(look.outfit||'01'),x('acc_face',look.face),x('acc_head',look.head),x('acc_hand',look.hand),'hand_fist',x('fx',look.fx)].filter(Boolean);
+  const names=[x('acc_back',look.back),'base_'+(look.base||'b01'),x('outfit',look.outfit),x('acc_face',look.face),x('acc_head',look.head),x('acc_hand',look.hand),'hand_fist',x('fx',look.fx)].filter(Boolean);
   const im=await Promise.all(names.map(n=>load(ch(n)))),fr=look.frame?await load(ch('frame_'+look.frame)):null;
   cv.width=cv.height=size||400;const k=cv.width/400,c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
   im.forEach(i=>i&&c.drawImage(i,-56*k,-20*k,512*k,640*k));if(fr)c.drawImage(fr,0,0,400*k,400*k);
@@ -197,7 +202,9 @@ async function enter(u){
   unsub.push(DB.watchRecord(u.uid,d=>{S.rec=d;redraw()},()=>{}));
   showHome();
 }
-const myLook=()=>{if(S.draft)return S.draft;if(S.prof&&S.prof.look)return S.prof.look;const m=((S.cls&&S.cls.students)||[]).find(s=>s.id===S.me.sid);return (m&&m.look)||{base:'b01',outfit:'01'}};
+const myLook=()=>{if(S.draft)return S.draft;if(S.prof&&S.prof.look)return S.prof.look;const m=((S.cls&&S.cls.students)||[]).find(s=>s.id===S.me.sid);return (m&&m.look)||{base:'b01'}};
+const shortNames=l=>{const c={};l.forEach(s=>{const f=first(s.name);c[f]=(c[f]||0)+1});return l.map(s=>{const f=first(s.name),p=String(s.name||'').trim().split(/\s+/);return c[f]>1&&p[1]?f+' '+p[1][0]+'.':f})};
+const topFive=()=>{const l=(S.cls&&S.cls.students)||[],nm=shortNames(l),P=(S.cls&&S.cls.pts)||{};return l.map((s,i)=>({id:s.id,n:nm[i],p:P[s.id]||0})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)).slice(0,5)};
 const myPts=()=>((S.cls&&S.cls.pts)||{})[S.me.sid]||0;
 function setNav(on){
   nav.hidden=false;
@@ -213,9 +220,10 @@ function showHome(){
   <div class="panel" style="margin-top:34px"><h2>Today</h2>
    <div class="row"><img alt="" src="${A('icons','attendance')}"><div><div class="t">Attendance</div><span class="tag ${a[1]}">${a[0]}</span></div></div>
    <div class="row"><img alt="" src="${A('icons','homework')}"><div><div class="t">Supplies</div><span class="tag ${s[1]}">${s[0]}</span></div></div></div>
+  <div class="panel top"><h2>Top 5 in ${esc(m.cls)}</h2>${(()=>{const T=topFive();return T.length?T.map((x,i)=>`<div class="tr${x.id===sid?' me':''}"><span class="rk">${i+1}</span><b>${esc(x.n)}${x.id===sid?' (you)':''}</b><span class="tp"><img alt="" src="${A('brand','currency')}">${x.p}</span></div>`).join(''):'<div class="small center">No points yet. Be the first!</div>'})()}</div>
   <div class="panel"><h2>${myJobs.length?'My job this week':'Class jobs this week'}</h2>${myJobs.length?myJobs.map(j=>`<div class="row"><img alt="" src="${A('jobs',j[0])}"><b>${j[1]}</b></div>`).join(''):'<div class="small center" style="margin-bottom:6px">No job for you this week.</div>'}
    <div style="margin-top:6px">${JOBS.map(([k,n])=>{const w=jobs.find(j=>j.key===k),x=w&&sts[w.who];return `<div class="job${w&&w.who===sid?' me':''}"><img alt="" src="${A('jobs',k)}">${n}<b>${x?esc(first(x.name)):'—'}</b></div>`}).join('')}</div></div>
-  <div class="panel"><h2>My points</h2>${S.ev.length?S.ev.slice(0,12).map(e=>`<div class="row"><b style="min-width:44px;color:${e.v>0?'#1f7a35':'#b32424'}">${e.v>0?'+':''}${e.v}</b><div style="flex:1"><div style="font:900 16px/1.2 var(--ff);color:#4a2d18">${esc(e.kind==='undo'?'Fixed: '+(e.why||''):(e.why||''))}</div><div class="t">${esc(fmtDay(e.at))}</div></div></div>`).join(''):'<div class="small center">No points yet. Your first one is coming!</div>'}</div>
+  <div class="panel"><h2>My points</h2>${S.ev.length?S.ev.slice(0,12).map(e=>`<div class="row"><b style="min-width:44px;color:${e.v>0?'#1f7a35':'#b32424'}">${e.v>0?'+':''}${e.v}</b><div style="flex:1"><div style="font:900 16px/1.2 var(--ff);color:var(--ink)">${esc(e.kind==='undo'?'Fixed: '+(e.why||''):(e.why||''))}</div><div class="t">${esc(fmtDay(e.at))}</div></div></div>`).join(''):'<div class="small center">No points yet. Your first one is coming!</div>'}</div>
   <div class="panel"><h2>How it works</h2><div class="rules">
    <p><b>Earn points</b></p><p>First +1 · Secret +2 · Student of the week +3 · Super helper +5 · Quick surprise +2</p>
    <p><b>Lose points</b></p><p>No supplies −1 · Naughty −1 · Super naughty −2</p>

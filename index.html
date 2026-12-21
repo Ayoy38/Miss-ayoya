@@ -1376,8 +1376,8 @@ function wbSup(cls,date,r,old){
 function wbDay(cls,date,r){if(!window.FB||!FB.wb||!WB.classes[cls])return;try{FB.wb.setDay(cls,date,{r,at:Date.now()}).catch(()=>{})}catch(e){}}
 /* student list on the board follows the Students page */
 const wbH=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
-const wbLook=id=>{const h=wbH(id);return {base:'b0'+(1+h%4),outfit:'0'+(1+(h>>3)%5)}};
-function wbList(cls){const old={};((WB.classes[cls]||{}).students||[]).forEach(s=>old[s.id]=s);return students(cls).map(s=>({id:s.id,name:s.name,look:(old[s.id]&&old[s.id].look)||wbLook(s.id)}))}
+const wbLook=id=>({base:'b01'});
+function wbList(cls){const old={};((WB.classes[cls]||{}).students||[]).forEach(s=>old[s.id]=s);return students(cls).map(s=>({id:s.id,name:s.name,look:wbLook(s.id)}))}
 const wbShort=(s,all)=>{const p=String(s.name||'').trim().split(/\s+/),f=p[0]||'';const dup=all.filter(x=>x.id!==s.id&&String(x.name||'').trim().split(/\s+/)[0].toLowerCase()===f.toLowerCase()).length;return dup&&p[1]?f+' '+p[1][0]+'.':f};
 const wbVer=(cls,sid)=>WB.students.filter(x=>x.cls===cls&&x.sid===sid&&x.active).reduce((m,x)=>Math.max(m,+x.ver||0),0);
 async function wbRoster(cls){const all=students(cls);await FB.wb.setRoster(cls,{cls,students:all.map(s=>({id:s.id,n:wbShort(s,all),v:wbVer(cls,s.id)})),updatedAt:Date.now()})}
