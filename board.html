@@ -224,8 +224,8 @@ async function realDB(){
     watchClass:(cb,er)=>FS.onSnapshot(R('classes',CLS),s=>cb(s.exists()?s.data():null,s.metadata.hasPendingWrites),er),
     watchDay:(date,cb,er)=>FS.onSnapshot(R('days',CLS+'_'+date),s=>cb(s.exists()?s.data():null),er),
     async addPoints(sid,v,why,kind,undoOf){
-      const b=FS.writeBatch(db),ev=FS.doc(FS.collection(db,'wonderly',TUID,'events'));
-      const d={cls:CLS,sid,kind,v,why,by:auth.currentUser.uid,at:Date.now()};if(undoOf)d.undoOf=undoOf;
+      const b=FS.writeBatch(db),at0=Date.now(),ev=FS.doc(FS.collection(db,'wonderly',TUID,'events'),sid+'_'+String(1e14-at0).padStart(15,'0')+'_'+Math.random().toString(36).slice(2,5));
+      const d={cls:CLS,sid,kind,v,why,by:auth.currentUser.uid,at:at0};if(undoOf)d.undoOf=undoOf;
       b.set(ev,d);b.update(R('classes',CLS),{['pts.'+sid]:FS.increment(v),updatedAt:Date.now()});return b.commit();
     },
     setDay:(date,patch)=>FS.setDoc(R('days',CLS+'_'+date),Object.assign({cls:CLS,date,at:Date.now()},patch),{merge:true}),

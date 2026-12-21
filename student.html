@@ -25,7 +25,7 @@ h1{font:900 28px/1.1 var(--ffs)}
 .wc span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;background:linear-gradient(transparent,#000d);font:900 17px/1.15 var(--ff);text-shadow:0 2px 4px #000}
 .wc small{display:block;font:700 13px/1.2 var(--ff);color:#ffe9b0}
 /* panels from the world skin */
-.panel{border-style:solid;border-width:46px;border-image:url(@P@skin-panel-note.png) 80 fill/46px stretch;padding:10px 12px 8px 22px;color:#4a2d18;filter:drop-shadow(0 6px 10px #0008);margin:10px 0 18px}
+.panel{border-style:solid;border-width:46px;border-image:url(@P@skin-panel-note.png) 80 fill/46px stretch;padding:22px 12px 8px 22px;color:#4a2d18;filter:drop-shadow(0 6px 10px #0008);margin:10px 0 18px}
 .panel h2{font:900 21px/1.1 var(--ffs);color:#5a1d1d;text-align:center;margin:2px 0 12px}
 .big{border-image:url(@P@skin-panel-main.png) 120 fill/60px stretch;border-width:60px;padding:74px 16px 10px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:60px;border:0;border-style:solid;border-width:0 32px;border-image:url(@P@skin-btn_green.png) 0 70 fill/0 32px stretch;font:900 20px/1 var(--ff);color:#fff;text-shadow:0 2px 0 #0008;background:none;margin:6px 0}
@@ -84,6 +84,7 @@ textarea{width:100%;min-height:150px;border:3px solid var(--gold);border-radius:
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#000d;border:2px solid var(--gold);border-radius:14px;padding:12px 18px;font:900 17px/1 var(--ff);z-index:9;max-width:90vw;text-align:center}
 .center{text-align:center}
 .small{font:700 14px/1.4 var(--ff);color:#7a5a3c}
+.rules p{font:700 15px/1.45 var(--ff);color:#4a2d18;margin:2px 0}.rules p b{font:900 16px/1.3 var(--ff);color:#8a1f1f;display:block;margin-top:8px}
 </style>
 </head>
 <body>
@@ -99,6 +100,7 @@ const WORLDS={
  '4C':{pre:'cloud',title:'Cloud Kingdom',c1:'#4a63a8',c2:'#28386f',gold:'#f2d27a'},
  '6A':{pre:'wonder',title:'Wonderland',c1:'#6a3f93',c2:'#3a1f5e',gold:'#f0c060'}};
 const JOBS=[['board-manager','Board Manager'],['clean-up-captain','Clean-up Captain'],['kindness-captain','Kindness Captain'],['line-leader','Line Leader'],['materials-manager','Materials Manager'],['recorder','Recorder'],['seat-checker','Seat Checker'],['teachers-assistant',"Teacher's Assistant"]];
+const fmtDay=ms=>{const d=new Date(ms);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 const SUPT={none:['Not checked yet',''],brought:['Brought it','ok'],incomplete:['Something is missing','warn'],forgot:['Did not bring','bad'],took:['Used the teacher\'s','warn']};
 const ATTT={p:['Present','ok'],l:['Late','warn'],a:['Absent','bad']};
 const CATS=[['base','Hero',['b01','b02','b03','b04','b05','b06','b07','b08'],['b05','b06','b07','b08']],['outfit','Outfit',['01','02','03','04','05'],[]],['head','Hat',['','01','02','03'],[]],['face','Face',['','01'],[]],['back','Back',['','01'],[]],['hand','Hand',['','01','02'],[]],['frame','Frame',['','01','02','03','04'],[]],['fx','Sparkle',['','01','02'],[]]];
@@ -109,7 +111,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
 const emailOf=(cls,sid,v)=>'wp-'+cls.toLowerCase()+'-'+String(sid).toLowerCase().replace(/[^a-z0-9]/g,'')+'-'+v+'@wonderly.app';
 
-let W=null,CLS='',DB=null,S={view:'pick',me:null,cls:null,day:null,prof:null,tab:0,draft:null,sentAt:0};
+let W=null,CLS='',DB=null,S={view:'pick',me:null,cls:null,day:null,prof:null,ev:[],rec:null,tab:0,draft:null,sentAt:0};
 const TPL=document.getElementById('app').ownerDocument.querySelector('style').textContent;
 function applyWorld(c){
   CLS=c;W=WORLDS[c]||null;const pf=W?'wb-'+W.pre+'-':'wb-ninja-';
@@ -144,6 +146,8 @@ async function realDB(){
     me:async u=>{const s=await FS.getDoc(R('students',u));return s.exists()?s.data():null},
     watchClass:(c,cb,er)=>FS.onSnapshot(R('classes',c),s=>cb(s.exists()?s.data():null),er),
     watchDay:(c,d,cb,er)=>FS.onSnapshot(R('days',c+'_'+d),s=>cb(s.exists()?s.data():null),er),
+    watchEvents:(sid,cb,er)=>FS.onSnapshot(FS.query(FS.collection(db,'wonderly',TUID,'events'),FS.where('sid','==',sid),FS.limit(40)),s=>cb(s.docs.map(d=>d.data())),er),
+    watchRecord:(u,cb,er)=>FS.onSnapshot(R('records',u),s=>cb(s.exists()?s.data():null),er),
     watchProfile:(u,cb,er)=>FS.onSnapshot(R('profiles',u),s=>cb(s.exists()?s.data():null),er),
     saveLook:(u,c,sid,look)=>FS.setDoc(R('profiles',u),{cls:c,sid,look,at:Date.now()}),
     sendMsg:m=>FS.addDoc(FS.collection(db,'wonderly',TUID,'messages'),m)
@@ -183,20 +187,22 @@ function stopWatch(){unsub.forEach(u=>{try{u&&u()}catch(e){}});unsub=[]}
 async function enter(u){
   let me=null;try{me=await DB.me(u.uid)}catch(e){}
   if(!me||me.active===false){await DB.logout();showPick();toast('This code is not active. Ask your teacher.');return}
-  S.me=me;applyWorld(me.cls);S.cls=null;S.day=null;S.prof=null;
-  const redraw=()=>{if(S.view==='home')showHome();else if(S.view==='char'&&!S.draft)showChar()};
+  S.me=me;applyWorld(me.cls);S.cls=null;S.day=null;S.prof=null;S.ev=[];S.rec=null;
+  const redraw=()=>{if(S.view==='home')showHome();else if(S.view==='grades')showGrades();else if(S.view==='char'&&!S.draft)showChar()};
   stopWatch();
   unsub.push(DB.watchClass(me.cls,d=>{S.cls=d;redraw()},()=>{}));
   unsub.push(DB.watchDay(me.cls,ymd(new Date()),d=>{S.day=d;redraw()},()=>{}));
   unsub.push(DB.watchProfile(u.uid,d=>{S.prof=d;redraw()},()=>{}));
+  unsub.push(DB.watchEvents(me.sid,a=>{S.ev=(a||[]).filter(x=>x.cls===me.cls).sort((x,y)=>y.at-x.at);redraw()},()=>{}));
+  unsub.push(DB.watchRecord(u.uid,d=>{S.rec=d;redraw()},()=>{}));
   showHome();
 }
 const myLook=()=>{if(S.draft)return S.draft;if(S.prof&&S.prof.look)return S.prof.look;const m=((S.cls&&S.cls.students)||[]).find(s=>s.id===S.me.sid);return (m&&m.look)||{base:'b01',outfit:'01'}};
 const myPts=()=>((S.cls&&S.cls.pts)||{})[S.me.sid]||0;
 function setNav(on){
   nav.hidden=false;
-  nav.innerHTML=[['home','Home','points'],['char','Me','character'],['mail','Mail','mailbox']].map(([k,t,ic])=>`<button class="nv${on===k?' on':''}" data-k="${k}"><img alt="" src="${A('icons',ic)}">${t}</button>`).join('');
-  nav.querySelectorAll('.nv').forEach(b=>b.onclick=()=>{S.draft=null;({home:showHome,char:showChar,mail:showMail})[b.dataset.k]()});
+  nav.innerHTML=[['home','Home','points'],['grades','School','homework'],['char','Me','character'],['mail','Mail','mailbox']].map(([k,t,ic])=>`<button class="nv${on===k?' on':''}" data-k="${k}"><img alt="" src="${A('icons',ic)}">${t}</button>`).join('');
+  nav.querySelectorAll('.nv').forEach(b=>b.onclick=()=>{S.draft=null;({home:showHome,grades:showGrades,char:showChar,mail:showMail})[b.dataset.k]()});
 }
 function showHome(){
   S.view='home';setNav('home');const m=S.me,look=myLook(),sid=m.sid;
@@ -209,9 +215,33 @@ function showHome(){
    <div class="row"><img alt="" src="${A('icons','homework')}"><div><div class="t">Supplies</div><span class="tag ${s[1]}">${s[0]}</span></div></div></div>
   <div class="panel"><h2>${myJobs.length?'My job this week':'Class jobs this week'}</h2>${myJobs.length?myJobs.map(j=>`<div class="row"><img alt="" src="${A('jobs',j[0])}"><b>${j[1]}</b></div>`).join(''):'<div class="small center" style="margin-bottom:6px">No job for you this week.</div>'}
    <div style="margin-top:6px">${JOBS.map(([k,n])=>{const w=jobs.find(j=>j.key===k),x=w&&sts[w.who];return `<div class="job${w&&w.who===sid?' me':''}"><img alt="" src="${A('jobs',k)}">${n}<b>${x?esc(first(x.name)):'—'}</b></div>`}).join('')}</div></div>
+  <div class="panel"><h2>My points</h2>${S.ev.length?S.ev.slice(0,12).map(e=>`<div class="row"><b style="min-width:44px;color:${e.v>0?'#1f7a35':'#b32424'}">${e.v>0?'+':''}${e.v}</b><div style="flex:1"><div style="font:900 16px/1.2 var(--ff);color:#4a2d18">${esc(e.kind==='undo'?'Fixed: '+(e.why||''):(e.why||''))}</div><div class="t">${esc(fmtDay(e.at))}</div></div></div>`).join(''):'<div class="small center">No points yet. Your first one is coming!</div>'}</div>
+  <div class="panel"><h2>How it works</h2><div class="rules">
+   <p><b>Earn points</b></p><p>First +1 · Secret +2 · Student of the week +3 · Super helper +5 · Quick surprise +2</p>
+   <p><b>Lose points</b></p><p>No supplies −1 · Naughty −1 · Super naughty −2</p>
+   <p><b>Supplies</b></p><p>Brought everything +1 · Did not bring −1 · Something missing 0</p>
+   <p><b>Attendance</b></p><p>If you are absent, nothing is counted for that day.</p>
+   <p><b>Jobs</b></p><p>New jobs every week. Nobody has the same job two weeks in a row until everyone had a turn.</p>
+   <p><b>My character</b></p><p>Open Me to pick your hero, outfit and more. Tap Save.</p></div></div>
   <button class="link" id="out">Not you? Switch student</button>`;
   draw($('.hero canvas'),look,400);
   $('#out').onclick=async()=>{stopWatch();try{await DB.logout()}catch(e){}showPick()};
+}
+function showGrades(){
+  S.view='grades';setNav('grades');const r=S.rec;
+  if(!r){app.innerHTML='<div class="panel" style="margin-top:20px"><h2>My school</h2><div class="small center">Your grades will appear here when Miss Ayoya adds them.</div></div>';return}
+  const pc=(s,m)=>m?Math.round(100*s/m):0,col=p=>p>=80?'ok':p>=50?'warn':'bad';
+  const HW={complete:['Done','ok'],late:['Late','warn'],incomplete:['Not finished','warn'],missing:['Not done','bad'],nobook:['No book','bad']};
+  const as=(r.as||[]).map(x=>x.s==='A'?`<div class="row"><div style="flex:1"><b>${esc(x.t)}</b><div class="t">${esc(x.d||'')}</div></div><span class="tag">Absent</span></div>`:`<div class="row"><div style="flex:1"><b>${esc(x.t)}</b><div class="t">${esc(x.d||'')}</div></div><span class="tag ${col(pc(x.s,x.m))}">${esc(x.s)} / ${esc(x.m)}</span></div>`).join('');
+  const hw=(r.hw||[]).filter(x=>x.s||x.m!=null).map(x=>{const h=HW[x.s]||['',''];return `<div class="row"><div style="flex:1"><b>${esc(x.t)}</b><div class="t">${esc(x.g||'')}${x.m!=null?' · '+esc(x.m)+' / '+esc(x.mx):''}</div></div>${h[0]?`<span class="tag ${h[1]}">${h[0]}</span>`:''}</div>`}).join('');
+  const a=r.att||{},tot=(a.p||0)+(a.l||0)+(a.a||0),su=r.sup||{},st=(su.ok||0)+(su.miss||0);
+  const at=(r.atd||[]).map(x=>'★'.repeat(x.v)+'☆'.repeat(5-x.v)).slice(0,4);
+  app.innerHTML=`<div class="panel" style="margin-top:20px"><h2>Tests and quizzes</h2>${as||'<div class="small center">Nothing yet.</div>'}</div>
+  <div class="panel"><h2>Homework</h2>${hw||'<div class="small center">Nothing yet.</div>'}</div>
+  <div class="panel"><h2>My days at school</h2>
+   <div class="row"><img alt="" src="${A('icons','attendance')}"><div style="flex:1"><div class="t">Attendance</div><b>${a.p||0} present · ${a.l||0} late · ${a.a||0} absent</b></div></div>
+   <div class="row"><img alt="" src="${A('icons','homework')}"><div style="flex:1"><div class="t">Supplies</div><b>${su.ok||0} of ${st} days complete</b></div></div>
+   ${at.length?`<div class="row"><img alt="" src="${A('icons','rewards')}"><div style="flex:1"><div class="t">Attitude, newest first</div><b style="color:#c78a10;letter-spacing:2px">${at.join('<br>')}</b></div></div>`:''}</div>`;
 }
 function showChar(){
   S.view='char';setNav('char');const cur=S.draft||(S.draft=Object.assign({},myLook()));const [key,,opts,locked]=CATS[S.tab];

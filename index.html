@@ -163,7 +163,7 @@ table.t th{color:var(--muted);font-weight:500;font-size:.8rem}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,where} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,where,increment} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const app=initializeApp({"apiKey": "AIzaSyDRrJAOQIo-JxPpkjAa9K9rQNJpXYeSDOg", "authDomain": "gen-lang-client-0244358424.firebaseapp.com", "projectId": "gen-lang-client-0244358424", "storageBucket": "gen-lang-client-0244358424.firebasestorage.app", "messagingSenderId": "1092035885523", "appId": "1:1092035885523:web:a508545f427ebf84491726"});
 const auth=getAuth(app);
 const db=getFirestore(app,"ai-studio-missayoya-a965264c-05aa-42db-8bc3-acf9ab540f4e");
@@ -191,6 +191,12 @@ window.FB={auth,onAuth:(cb)=>onAuthStateChanged(auth,cb),signIn:(e,p)=>signInWit
    return uid;
   },
   setRoster:(cls,data)=>setDoc(doc(wc('roster'),cls),data),
+  setRecord:(uid,data)=>setDoc(doc(wc('records'),uid),data),
+  async addPts(cls,sid,v,why){
+   const at=Date.now(),id=sid+'_'+String(1e14-at).padStart(15,'0')+'_'+Math.random().toString(36).slice(2,5);
+   await setDoc(doc(wc('events'),id),{cls,sid,kind:'auto',v,why,by:TU(),at});
+   await setDoc(doc(wc('classes'),cls),{pts:{[sid]:increment(v)},updatedAt:at},{merge:true});
+  },
   async createStudent(cls,sid,name,ver,pin){
    const email='wp-'+cls.toLowerCase()+'-'+String(sid).toLowerCase().replace(/[^a-z0-9]/g,'')+'-'+ver+'@wonderly.app';
    const app2=initializeApp(app.options,'wsadmin'+Date.now()+Math.floor(Math.random()*1e6));
@@ -1151,7 +1157,7 @@ function vWeak(){
 }
 
 /* ----- events ----- */
-const supPatch=(cls,date,r)=>patch('sup_'+cls+'_'+date,{t:'sup',cls,date,r:{}},{r});
+const supPatch=(cls,date,r)=>{const old=Object.assign({},((D['sup_'+cls+'_'+date]||{}).r)||{});const p=patch('sup_'+cls+'_'+date,{t:'sup',cls,date,r:{}},{r});try{wbSup(cls,date,r,old)}catch(e){}return p};
 document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]');if(!el||!col)return;const a=el.dataset.act,d=el.dataset;
   if(a==='sp-t'){const cur=(((D['sup_'+fc+'_'+fdate]||{}).r||{})[d.s]||[]).slice(),i=cur.indexOf(d.k);if(i>=0)cur.splice(i,1);else cur.push(d.k);return supPatch(fc,fdate,{[d.s]:cur})}
@@ -1348,7 +1354,24 @@ function wbMirror(){
     const id='att_'+d.cls+'_'+d.date,cur=D[id],r=d.r||{},diff={};
     Object.keys(r).forEach(sid=>{if(!cur||!cur.r||cur.r[sid]!==r[sid])diff[sid]=r[sid]});
     if(Object.keys(diff).length)patch(id,{t:'att',cls:d.cls,date:d.date,r:{},s:{}},{r:diff});
+    const sid2='sup_'+d.cls+'_'+d.date,cs=D[sid2],rr=(cs&&cs.r)||{},sd={};
+    Object.keys(d.s||{}).forEach(k=>{const b=d.s[k],a=wbSupState(rr[k]);if(a===b)return;
+      if(b==='brought')sd[k]=[];else if(b==='forgot')sd[k]=WB_SUP.slice();else if(b==='none'&&a!=='none')sd[k]=null});
+    if(Object.keys(sd).length)patch(sid2,{t:'sup',cls:d.cls,date:d.date,r:{}},{r:sd});
   });
+}
+const WB_SUP=['bk','sb','as','ex','cb'],WB_SUPR={none:0,brought:1,incomplete:0,forgot:-1,took:0};
+const wbSupState=r=>!Array.isArray(r)?'none':!r.length?'brought':r.length>=WB_SUP.length?'forgot':'incomplete';
+const wbSupLbl={none:'cleared',brought:'brought supplies',incomplete:'supplies incomplete',forgot:'no supplies'};
+function wbSup(cls,date,r,old){
+  if(!window.FB||!FB.wb||!WB.classes[cls])return;
+  const att=D['att_'+cls+'_'+date],sm={};
+  Object.keys(r).forEach(sid=>{
+    const nw=wbSupState(r[sid]),od=wbSupState(old[sid]);if(nw===od)return;sm[sid]=nw;
+    const ab=att&&att.r&&att.r[sid]==='a',dv=ab?0:WB_SUPR[nw]-WB_SUPR[od];
+    if(dv)FB.wb.addPts(cls,sid,dv,'Supplies: '+wbSupLbl[nw]).catch(()=>{});
+  });
+  if(Object.keys(sm).length)FB.wb.setDay(cls,date,{s:sm,at:Date.now()}).catch(()=>{});
 }
 function wbDay(cls,date,r){if(!window.FB||!FB.wb||!WB.classes[cls])return;try{FB.wb.setDay(cls,date,{r,at:Date.now()}).catch(()=>{})}catch(e){}}
 /* student list on the board follows the Students page */
@@ -1361,7 +1384,29 @@ async function wbRoster(cls){const all=students(cls);await FB.wb.setRoster(cls,{
 async function wbPublish(cls){
   try{await FB.wb.setClass(cls,{cls,students:wbList(cls),updatedAt:Date.now()});try{await wbRoster(cls)}catch(e){}return true}catch(e){toast(tr('wb_fail'));return false}
 }
+let wbRecCache={},wbRecT=null,wbRecBusy=false;
+function wbBuildRec(st){
+  const cls=st.cls,sid=st.sid,o={cls,sid,as:[],hw:[],att:{p:0,l:0,a:0},sup:{ok:0,miss:0},atd:[],at:0};
+  Object.keys(D).forEach(k=>{const x=D[k];if(!x||x.cls!==cls)return;
+    if(x.t==='as'){const v=((D['asr_'+(x.id||k)]||{}).r||{})[sid];if(v!=null&&v!=='')o.as.push({t:x.title,d:x.date,m:x.max,s:v})}
+    else if(x.t==='hw'){const v=((D['hwr_'+(x.id||k)]||{}).r||{})[sid];o.hw.push({t:x.title,g:x.given,du:x.due||'',mx:x.max,s:(v&&v.s)||'',m:v&&v.m!=null?v.m:null})}
+    else if(x.t==='att'){const v=x.r&&x.r[sid];if(v==='p'||v==='l'||v==='a')o.att[v]++}
+    else if(x.t==='sup'){const v=x.r&&x.r[sid];if(Array.isArray(v)){if(v.length)o.sup.miss++;else o.sup.ok++}}
+    else if(x.t==='atd'){const v=x.r&&x.r[sid];if(v)o.atd.push({d:x.date,v})}
+  });
+  o.as.sort((a,b)=>String(b.d).localeCompare(String(a.d)));o.hw.sort((a,b)=>String(b.g).localeCompare(String(a.g)));o.atd.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  o.as=o.as.slice(0,30);o.hw=o.hw.slice(0,30);o.atd=o.atd.slice(0,8);return o;
+}
+function wbRecords(){clearTimeout(wbRecT);wbRecT=setTimeout(wbRecRun,2500)}
+async function wbRecRun(){
+  if(wbRecBusy||!loaded||!window.FB||!FB.wb||!WB.got.students||WB.err2)return;wbRecBusy=true;
+  try{for(const st of WB.students.filter(x=>x.active)){
+    const o=wbBuildRec(st);o.at=0;const h=JSON.stringify(o);if(wbRecCache[st.id]===h)continue;
+    o.at=Date.now();await FB.wb.setRecord(st.id,o);wbRecCache[st.id]=h}}catch(e){}
+  wbRecBusy=false;
+}
 function wbSync(){
+  wbRecords();
   if(wbBusy||!loaded||!WB.got.classes)return;
   for(const cls of Object.keys(WB.classes)){
     const a=JSON.stringify((WB.classes[cls].students||[]).map(s=>[s.id,s.name])),b=JSON.stringify(wbList(cls).map(s=>[s.id,s.name]));
