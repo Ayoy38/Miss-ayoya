@@ -141,10 +141,51 @@ html,body{height:100%;background:#0b0f20;color-scheme:dark;overflow:hidden;user-
 #pinGo{margin:22px auto 0;width:360px;height:84px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-style:solid;border-width:0 40px;border-image:url(wb-ninja-skin-btn_green.png) 0 70 fill/0 40px stretch;font:900 32px/1 var(--ff);color:#fff;text-shadow:0 2px 0 #0008}
 #pinGo:active{border-image-source:url(wb-ninja-skin-btn_green_pressed.png)}
 
+/* Classroom presentation: decoration stays behind the information. */
+#stage{--surface:#111a32f5;--surface-hi:#1a2745f5;--line:#cedbff29;--light:#f7f8ff;--muted:#d4def5}
+#bg{opacity:.43}
+#decor{opacity:.24}
+.emblem{left:42px;top:25px;width:102px;height:102px;object-fit:contain}
+.title3{left:164px;top:27px;width:865px;height:100px;padding:0 28px;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:21px;background:var(--surface);justify-content:flex-start;filter:none}
+#title{font:700 56px/1 var(--ff-serif);margin:0;letter-spacing:0;color:var(--light);text-shadow:none}
+#stats{top:27px;right:40px;gap:12px}
+.stat{height:100px;min-width:220px;padding:12px 20px;background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.stat>div{flex-direction:column;align-items:flex-start;gap:6px}
+.stat small{font-size:22px;color:var(--muted);margin:0}
+.stat b{font-size:42px;font-variant-numeric:tabular-nums;color:var(--light)}
+#jobs{left:38px;top:159px;width:372px;height:790px;padding:18px 21px;border:1px solid var(--line);border-radius:22px;background:var(--surface);filter:none}
+#jobs h2{position:static;padding:8px 0 13px;text-align:left;font-size:36px;color:var(--light)}
+#jobs ul{display:grid;grid-template-rows:repeat(8,1fr);height:calc(100% - 57px);margin:0}
+#jobs li{height:auto;min-height:0;gap:11px;border-bottom:1px solid var(--line);cursor:pointer}
+#jobs li img{width:39px;height:39px;object-fit:contain}
+#jobs .jn{font:800 23px/1.1 var(--ff);white-space:normal;color:var(--muted)}
+#jobs .ja{font:900 29px/1.12 var(--ff);color:#fff4cc;overflow-wrap:anywhere}
+#jobs .ja canvas{width:27px;height:27px;flex:none}
+#grid{left:427px;top:159px;width:1455px;height:790px}
+.card,#grid.c5 .card{padding:10px 12px;gap:10px;background:linear-gradient(140deg,var(--surface-hi),var(--surface));border:1px solid var(--line);border-left:4px solid var(--gold);box-shadow:0 7px 20px #0005}
+.card.absent{filter:none;border-left-color:#ff8d8d;background:#27253a}
+.card .av,.card .av canvas,#grid.c5 .av,#grid.c5 .av canvas{width:80px;height:80px}
+.card .badge,#grid.c5 .badge{width:25px;height:25px;font-size:14px;border-width:2px}
+.name,#grid.c5 .name{height:auto;min-height:35px;background:none;border:0;padding:0;color:var(--light);font:900 32px/1.04 var(--ff);white-space:normal;text-wrap:balance;overflow-wrap:anywhere;text-align:center;overflow:visible}
+#grid.c5 .name{font-size:29px}
+.pts,#grid.c5 .pts{font-size:42px;min-width:0;font-variant-numeric:tabular-nums}
+.pts img,#grid.c5 .pts img{width:26px;height:26px;object-fit:contain;filter:none}
+#dock{top:963px;height:94px;gap:13px}
+.nv{height:78px;width:320px;justify-content:center;gap:10px;padding:0 16px;border:1px solid var(--line);border-radius:19px;background:var(--surface);color:var(--light);text-shadow:none;filter:none;font-size:32px}
+.nv img{width:42px;height:42px;object-fit:contain;margin:0}
+.nv .mode-check{width:25px;color:transparent}
+.nv.on{border:3px solid var(--gold);background:#fff2cf;color:#23213d;transform:none}
+.nv.on .mode-check{color:inherit}
+.nv:active{border-image:none}
+.rst{font-size:20px;padding:9px 14px}
+#sync{font-size:18px}
+button:focus-visible{outline:4px solid #fff;outline-offset:5px;box-shadow:0 0 0 8px #0d1124}
+#board-viewport{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+@media (prefers-reduced-motion:reduce){.card,.nv{transition:none}}
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="board-viewport"><div id="stage">
   <img id="bg" alt="" src="wb-ninja-bg-board.webp">
   <div id="decor"><img alt="" src="wb-ninja-decor-flask.png" style="left:26px;top:898px;width:112px;filter:drop-shadow(0 6px 8px #0008)"></div>
   <header id="top">
@@ -154,7 +195,7 @@ html,body{height:100%;background:#0b0f20;color-scheme:dark;overflow:hidden;user-
   </header>
   <aside id="jobs" class="p9note"><h2>Weekly Jobs</h2><ul id="jobList"></ul></aside>
   <main id="grid"></main>
-  <nav id="dock"></nav>
+  <nav id="dock" aria-label="Classroom controls"></nav>
   <div id="sync" class="ok">Saved</div>
   <div id="empty" hidden></div>
   <div id="err" hidden></div>
@@ -168,6 +209,8 @@ html,body{height:100%;background:#0b0f20;color-scheme:dark;overflow:hidden;user-
     </div>
   </div>
 </div>
+</div>
+<link rel="stylesheet" href="./photo6a.css">
 <script>
 'use strict';
 /* Wonderly board. Talks to Firebase through one small adapter (DB) so the rest is plain logic. */
@@ -201,14 +244,29 @@ const W=WORLDS[CLS]||WORLDS['4B'];
  if(st)st.textContent=st.textContent.replace(/wb-ninja-/g,pf);
  document.querySelectorAll('img[src^="wb-ninja-"]').forEach(i=>i.setAttribute('src',i.getAttribute('src').replace('wb-ninja-',pf)));
  const r=document.documentElement.style;r.setProperty('--c1',W.c1);r.setProperty('--c2',W.c2);r.setProperty('--gold',W.gold);r.setProperty('--ink',W.ink);r.setProperty('--hd',W.hd)})();
-/* first name on the big screen; if two students share it, add the first letter of the next name */
-function shortName(s,all){const p=String(s.name||'').trim().split(/\s+/),f=p[0]||'';
- const dup=(all||[]).filter(x=>x.id!==s.id&&String(x.name||'').trim().split(/\s+/)[0].toLowerCase()===f.toLowerCase()).length;
- return dup&&p[1]?f+' '+p[1][0]+'.':f}
+/* Projected board only: use the shortest distinct name within the class. */
+function shortName(s,all){
+ const words=n=>String(n||'').trim().split(/\s+/u).filter(Boolean);
+ const key=x=>x.normalize('NFKC').toLowerCase().replace(/[\u0640\u064B-\u065F\u0670]/gu,'');
+ const p=words(s.name),f=p[0];if(!f)return '—';
+ const group=(all||[]).filter(x=>key(words(x.name)[0]||'')===key(f));
+ const others=group.filter(x=>x.id!==s.id).map(x=>words(x.name).slice(1));
+ if(!others.length)return f;
+ for(const part of p.slice(1).reverse()){
+   if(!others.some(q=>q.some(x=>key(x)===key(part))))return f+' '+part;
+ }
+ const tail=p.slice(1);
+ for(let n=2;n<=tail.length;n++){
+   const last=tail.slice(-n),k=last.map(key).join(' ');
+   if(!others.some(q=>q.slice(-n).map(key).join(' ')===k))return f+' '+last.join(' ');
+ }
+ const i=group.findIndex(x=>x.id===s.id);
+ return f+(tail.length?' '+tail.at(-1):'')+' '+(i>=0?i+1:1);
+}
 let DB=null,S={cls:null,day:null,mode:'points',pending:0,online:true,last:null,booted:false};
 
 /* ---------- stage scaling ---------- */
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),st=$('#stage');st.style.transform=`scale(${s})`;st.style.left=(innerWidth-1920*s)/2+'px';st.style.top=(innerHeight-1080*s)/2+'px'}
+function fit(){const v=$('#board-viewport'),w=v.clientWidth,h=v.clientHeight,s=Math.min(w/1920,h/1080),st=$('#stage');st.style.transform=`scale(${s})`;st.style.left=(w-1920*s)/2+'px';st.style.top=(h-1080*s)/2+'px'}
 addEventListener('resize',fit);fit();
 
 /* ---------- Firebase adapter ---------- */
@@ -217,7 +275,9 @@ async function realDB(){
   const app=A.initializeApp(CFG,'board'),auth=AU.getAuth(app);
   let db;try{db=FS.initializeFirestore(app,{localCache:FS.persistentLocalCache({tabManager:FS.persistentSingleTabManager()})},DBID)}catch(e){db=FS.getFirestore(app,DBID)}
   const R=(...p)=>FS.doc(db,'wonderly',TUID,...p);
+  const pm=CLS==='6A'?await import('./photo6a-firebase.mjs').catch(()=>null):null;
   return {
+    photo:pm?.createPhotoAdapter({FS,db,auth,teacherUid:TUID,boardRest:{projectId:CFG.projectId,databaseId:DBID}}),
     onAuth:cb=>AU.onAuthStateChanged(auth,cb),
     login:(pin)=>AU.signInWithEmailAndPassword(auth,'wb-'+CLS.toLowerCase()+'-'+VER+'@wonderly.app',pin+'#Wb9x'),
     logout:()=>AU.signOut(auth),uid:()=>auth.currentUser&&auth.currentUser.uid,
@@ -239,13 +299,28 @@ const imgC={};
 const load=n=>imgC[n]||(imgC[n]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=n}));
 const ch=n=>asset('char',n);
 function layers(l,g){
+  if(CLS==='4A')return ['base_'+(l.base||'b01')];
   const x=(p,v)=>v?`${p}_${v}`:null;
   if(W.v2)return [x('acc_back',l.back),'base_'+(l.base||'b01'),x('outfit',l.outfit),g||'hand_fist',x('acc_face',l.face),x('acc_head',l.head),x('acc_hand',l.hand),x('fx',l.fx)].filter(Boolean);
   return [x('acc_back',l.back),'base_'+(l.base||'b01'),x('outfit',l.outfit),x('acc_face',l.face),x('acc_head',l.head),x('acc_hand',l.hand),g||'hand_fist',x('fx',l.fx)].filter(Boolean);
 }
 async function drawAvatar(cv,look,gesture){
+  if(CLS==='6A'){
+    try{const m=await import('./wonder-layers.mjs');if(CLS==='6A')await m.renderWonder(cv,look,{size:400});return}
+    catch(e){console.warn('6A avatar renderer unavailable',e?.message||'error')}
+  }
+  if(CLS==='4C'){
+    try{const c=await import('./cloud-layers.mjs');if(CLS==='4C')await c.renderCloud(cv,look,{size:400})}
+    catch(e){console.warn('4C avatar renderer unavailable',e?.message||'error')}
+    return;
+  }
+  if(CLS==='4A'){
+    try{const j=await import('./jungle-layers.mjs');if(CLS==='4A')await j.renderJungle(cv,look,{size:400})}
+    catch(e){console.warn('4A avatar renderer unavailable',e?.name||'error')}
+    return;
+  }
   look=look||{};const names=layers(look,gesture),imgs=await Promise.all(names.map(n=>load(ch(n))));
-  const fr=look.frame?await load(ch('frame_'+look.frame)):null;
+  const fr=CLS!=='4A'&&look.frame?await load(ch('frame_'+look.frame)):null;
   cv.width=cv.height=400;const c=cv.getContext('2d');c.clearRect(0,0,400,400);
   if(W.v2){imgs.forEach(i=>i&&c.drawImage(i,0,0,1024,1024,0,0,400,400))}else imgs.forEach(i=>i&&c.drawImage(i,-56,-20,512,640));
   if(fr)c.drawImage(fr,0,0,400,400);
@@ -302,13 +377,25 @@ function cardHTML(s,i){
   return `<div class="av${s.look&&s.look.frame?' hasFrame':''}"><canvas></canvas><div class="badge att att-${a}" title="${ATT_T[a]}">${ATT_G[a]}</div><div class="badge sup sup-${u}" title="${SUP_T[u]}">${SUP_G[u]}</div></div>
   <div class="info"><div class="name">${esc(shortName(s,students()))}</div><div class="pm"><button class="minus" aria-label="minus"></button><div class="pts"><img alt="" src="${asset('brand','currency')}"><span>${pts(s.id)}</span></div><button class="plus" aria-label="plus"></button></div></div>`;
 }
+const boardPhotos=new Map();
+function closeBoardPhotos(){for(const v of boardPhotos.values())v.mount?.dispose();boardPhotos.clear();}
+function boardPhoto(card,sid){
+  if(CLS!=='6A'||!DB.photo)return;
+  boardPhotos.get(sid)?.mount?.dispose();
+  const av=$('.av',card),img=document.createElement('img'),entry={img,mount:null};
+  img.alt='';img.hidden=true;img.className='wb-photo6a-board';av.prepend(img);boardPhotos.set(sid,entry);
+  import('./photo6a.mjs').then(({attachBoardPhoto})=>{
+    if(img.isConnected&&boardPhotos.get(sid)===entry)entry.mount=attachBoardPhoto(img,{api:DB.photo,classCode:CLS,studentId:sid});
+  }).catch(()=>{});
+}
 function renderGrid(){
+  closeBoardPhotos();
   const g=$('#grid'),st=students();g.innerHTML='';
   const cols=st.length>20?5:4,rows=Math.max(1,Math.ceil(st.length/cols));
   g.className=cols===5?'c5':'';g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.style.gridTemplateRows=`repeat(${rows},${rows<5?'minmax(0,156px)':'1fr'})`;
   st.forEach((s,i)=>{
     const c=el('div','card'+(att(s.id)==='absent'?' absent':''),cardHTML(s,i));c.dataset.sid=s.id;c.dataset.k=att(s.id)+'|'+sup(s.id);
-    const cv=$('canvas',c);canv[s.id]=cv;drawAvatar(cv,s.look);
+    const cv=$('canvas',c);canv[s.id]=cv;drawAvatar(cv,s.look);boardPhoto(c,s.id);
     c.addEventListener('click',e=>{if(e.target.closest('.pm'))return;tap(s.id,c)});
     $('.minus',c).addEventListener('click',()=>addPts(s.id,-1,'Quick -1',c));
     $('.plus',c).addEventListener('click',()=>addPts(s.id,1,'Quick +1',c));
@@ -323,13 +410,15 @@ function refresh(){
   renderStats();if(!S.dockDone){S.dockDone=true;renderDock()}
 }
 function renderDock(){
-  const d=$('#dock');d.innerHTML='';
-  [['points','Points','points'],['attendance','Attendance','attendance'],['supplies','Supplies','homework']].forEach(([m,t,ic])=>{
-    const b=el('div','nv'+(S.mode===m?' on':''),`<img alt="" src="${asset('icons',ic)}">${t}`);
+  const d=$('#dock'),focused=d.contains(document.activeElement)?document.activeElement.dataset.dock:null;d.innerHTML='';
+  [['attendance','Attendance','attendance'],['supplies','Supplies','homework'],['points','Points','points']].forEach(([m,t,ic])=>{
+    const active=S.mode===m,b=el('button','nv'+(active?' on':''),`<img alt="" src="${asset('icons',ic)}"><span>${t}</span><span class="mode-check" aria-hidden="true">✓</span>`);
+    b.type='button';b.dataset.dock=m;b.setAttribute('aria-pressed',String(active));
     b.onclick=()=>{S.mode=m;if(m==='attendance')startAttendance();renderDock()};d.appendChild(b);
   });
-  if(S.last){const u=el('div','rst rst2','Undo '+(S.last.v>0?'+':'')+S.last.v);u.onclick=undo;d.appendChild(u)}
-  const l=el('div','rst','Lock');l.onclick=()=>DB&&DB.logout();d.appendChild(l);
+  if(S.last){const u=el('button','rst rst2','Undo '+(S.last.v>0?'+':'')+S.last.v);u.type='button';u.dataset.dock='undo';u.onclick=undo;d.appendChild(u)}
+  const l=el('button','rst','Lock');l.type='button';l.dataset.dock='lock';l.onclick=()=>DB&&DB.logout();d.appendChild(l);
+  if(focused)(d.querySelector(`[data-dock="${focused}"]`)||d.querySelector('.nv.on'))?.focus({preventScroll:true});
 }
 function setSync(){const t=$('#sync');t.textContent=!S.online?'Offline: saving when the internet is back':S.pending?'Saving...':'Saved';t.className=!S.online?'bad':S.pending?'':'ok'}
 
@@ -414,16 +503,16 @@ function startData(){
   const err=tag=>e=>{console.warn(e);$('#err').textContent='Could not reach the '+tag+' data ('+((e&&(e.code||e.message))||'error')+'). Check the internet and ask for the Firebase rules.';$('#err').hidden=false};
   unC=DB.watchClass((c,pend)=>{
     $('#err').hidden=true;S.cls=c;
-    if(!c){$('#empty').hidden=false;$('#empty').textContent='No students on the board yet. In the teacher app open Wonderly and press "Update students on board".';return}
+    if(!c){closeBoardPhotos();$('#empty').hidden=false;$('#empty').textContent='No students on the board yet. In the teacher app open Wonderly and press "Update students on board".';return}
     $('#empty').hidden=true;ensureJobs();S.booted=true;
     refresh();
   },err('class'));
   unD=DB.watchDay(todayS(),d=>{S.day=d;if(S.cls)refresh()},err('day'));
   let unP=null;try{unP=DB.watchProfiles&&DB.watchProfiles(m=>{S.prof=m;if(S.cls)refresh()})}catch(e){}
-  return ()=>{unC&&unC();unD&&unD();unP&&unP()};
+  return ()=>{closeBoardPhotos();unC&&unC();unD&&unD();unP&&unP()};
 }
 async function boot(){
-  $('#title').textContent=W.title;$('#title').style.fontSize=Math.min(50,Math.round(50*14/Math.max(W.title.length,14)))+'px';$('#title').style.whiteSpace='nowrap';
+  $('#title').textContent=W.title;
   if(!KM||!WORLDS[CLS]){showLock(!KM?'Open the board link from the teacher app.':'The design for this class is coming soon.');$('#pinRow').hidden=true;return}
   try{DB=await (window.__DB||realDB)()}catch(e){showLock('Could not load. Check the internet and reload.');$('#pinRow').hidden=true;return}
   let stop=null;

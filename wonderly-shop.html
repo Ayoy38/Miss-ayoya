@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wonderly Rewards</title>
+<style>
+*{box-sizing:border-box} :root{font:16px system-ui;color:#fff5e3;background:#201830;--a:#f1cf7a}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% 0,var(--glow,#493354),transparent 65%)}
+main{max-width:850px;margin:auto;padding:max(22px,env(safe-area-inset-top)) 17px max(24px,env(safe-area-inset-bottom))}
+a,button{color:inherit}a:focus-visible,button:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+header{padding:24px 21px;border:1px solid #ffffff36;border-radius:19px;background:#161222b3}
+h1{font:700 clamp(2rem,8vw,3.15rem)/1 Georgia;margin:.35rem 0 .6rem;color:var(--a)}
+h2{margin:0;font-size:1.1rem}p{line-height:1.5;margin:.5rem 0}.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750}
+.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px;padding:0}
+li{display:flex;flex-direction:column;align-items:center;text-align:center;background:#2b233d;border:1px solid #ffffff30;border-radius:15px;padding:14px 10px;min-width:0}
+li img{width:min(125px,100%);aspect-ratio:1;object-fit:contain;display:block;margin-bottom:6px}
+li p{color:var(--a);font-weight:750}.caption{font-size:.83rem;color:#e5dcf0;font-weight:400}
+li button{font:inherit;font-weight:750;border:1px solid var(--a);border-radius:10px;background:#20182e;padding:.5rem .7rem;margin-top:9px}
+li button:disabled{border-color:#ffffff38;opacity:.65} #balance{color:var(--a);font-weight:750}
+footer{font-size:.9rem;color:#e5dcf0;line-height:1.4}.status{display:inline-block;margin-top:.55rem;padding:.35rem .65rem;background:#423448;border-radius:.4rem;font-weight:650}
+</style>
+<main>
+<header><div class="eyebrow">Wonderly by Ayoya <span id="world"></span></div><h1>Rewards Shop</h1><p>Spend your shop balance without changing your board score.</p><div class="status" id="status" role="status">Checking shop access…</div><p id="balance" hidden></p><a href="./student.html">Back to my world</a></header>
+<ul class="grid" id="rewards" aria-label="Class rewards"></ul>
+<section id="cosmetics" hidden><h2>Jungle outfits and accessories</h2><p>Buy once, then wear it whenever you want.</p><ul class="grid" id="cosmetic-items"></ul><p id="cosmetic-status" role="status"></p></section>
+<footer>Class reward requests need teacher approval. Points are spent only once you get approval. The board score stays separate.</footer>
+</main>
+<script type="module">
+import {rewardDefinitions} from './wonderly-shop-config.mjs';
+import {buyCosmetic,watchCosmetics,cosmeticItems} from './wonderly-cosmetics-client.mjs';
+import {renderJungle} from './jungle-layers.mjs';
+import {requestReward} from './wonderly-reward-transactions.mjs';
+const CFG={"apiKey":"AIzaSyDRrJAOQIo-JxPpkjAa9K9rQNJpXYeSDOg","authDomain":"gen-lang-client-0244358424.firebaseapp.com","projectId":"gen-lang-client-0244358424","storageBucket":"gen-lang-client-0244358424.firebasestorage.app","messagingSenderId":"1092035885523","appId":"1:1092035885523:web:a508545f427ebf84491726"},DBID='ai-studio-missayoya-a965264c-05aa-42db-8bc3-acf9ab540f4e',TEACHER='mzQhhrFvayMYMUOFPcsd851HcUh2';
+const worlds={
+ '4A':['jungle','Jungle Adventure','#285849'],
+ '4B':['ninja','My Ninjas','#67364b'],
+ '4C':['cloud','Cloud Kingdom','#4b5387'],
+ '6A':['wonder','Wonderland','#68477d']
+};
+const queryCls=new URLSearchParams(location.search).get('class');
+const dr=id=>document.getElementById(id);
+const status=message=>dr('status').textContent=message;
+const pointValue=n=>Number.isFinite(n)?Math.max(0,n):0;
+let state={catalog:null,cls:Object.hasOwn(worlds,queryCls)?queryCls:'4A',pending:new Map(),ready:false},seq=0;
+let FS,db,portal,stops=[],busy=false;
+function drawCosmetics(){
+  const section=dr('cosmetics'),list=dr('cosmetic-items');
+  const available=state.cls==='4A'&&state.uid&&state.synced?.size===4&&state.catalog?.cosmeticsEnabled===true&&state.owned instanceof Set;
+  section.hidden=!available;list.replaceChildren();
+  if(!available)return;
+  for(const [id,[label,price]] of Object.entries(cosmeticItems)){
+    const [category,value]=id.split('-'), owned=state.owned.has(id);
+    const li=document.createElement('li'),canvas=document.createElement('canvas'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('button');
+    h.textContent=label;p.textContent=owned?'Owned':price+' points';b.type='button';b.textContent=owned?'Owned':'Buy';
+    b.disabled=owned||busy||!navigator.onLine||state.balance<price;
+    canvas.style.cssText='width:116px;height:116px;object-fit:contain';canvas.setAttribute('aria-hidden','true');
+    renderJungle(canvas,{base:'b01',[category]:value},{size:200,full:category!=='frame'}).catch(()=>canvas.hidden=true);
+    b.onclick=async()=>{
+      if(busy||!navigator.onLine||state.synced?.size!==4||state.catalog?.cosmeticsEnabled!==true||state.owned.has(id)||state.balance<price)return;
+      if(!confirm('Buy '+label+' for '+price+' points?'))return;
+      busy=true;drawCosmetics();const mine=seq;
+      const report=t=>{if(mine===seq)dr('cosmetic-status').textContent=t};
+      try{const r=await buyCosmetic(portal,id);report(r.status==='owned'?'You already own this item.':'Purchased. Find it under Me.')}
+      catch(e){report(e?.code==='functions/resource-exhausted'?'Not enough shop points.':'Purchase was not confirmed. Check your balance before trying again.')}
+      finally{if(mine===seq){busy=false;render()}}
+    };
+    li.append(canvas,h,p,b);list.append(li);
+  }
+}
+function render(){
+  drawCosmetics();
+  const [theme,name,tint]=worlds[state.cls];
+  document.documentElement.style.setProperty('--glow',tint);
+  dr('world').textContent=' · '+name;
+  const displayBalance=state.ready||(!dr('cosmetics').hidden&&Number.isFinite(state.balance));
+  dr('balance').hidden=!displayBalance;
+  if(displayBalance)dr('balance').textContent='Available: '+state.balance+' points';
+  const list=dr('rewards');list.replaceChildren();
+  for(const [id,entry] of Object.entries(rewardDefinitions)){
+    if(state.cls==='6A'&&id==='bonus-hint')continue;
+    const item=document.createElement('li'),img=document.createElement('img'),title=document.createElement('h2'),cost=document.createElement('p'),flag=document.createElement('div');
+    img.alt='';img.src='./'+theme+'_shop_'+id+'.png';title.textContent=entry.label;
+    const price=state.catalog?.prices?.[id],active=Number.isSafeInteger(price)&&price>0&&price<=10000&&state.catalog?.enabled===true;
+    const request=state.pending.get(id);
+    cost.textContent=(active?price:entry.price)+' points'+(active?'':' (starting price)');
+    flag.textContent=({pending:'Waiting for teacher approval',approved:'Last request approved',declined:'Last request declined'})[request?.status]||'Teacher approval';flag.className='caption';
+    item.append(img,title,cost,flag);
+    if(state.ready&&state.catalog?.enabled&&active){
+      const btn=document.createElement('button');btn.type='button';btn.textContent='Request reward';
+      btn.disabled=busy||request?.status==='pending'||state.balance<price;
+      btn.onclick=async()=>{
+        if(busy||!state.ready)return;busy=true;render();
+        const mine=seq;
+        try{
+          const result=await requestReward(FS,db,TEACHER,state.uid,id,crypto.randomUUID());
+          if(mine===seq)status(result==='pending'?'Request sent. No points spent yet.':'This reward already has a pending request.');
+        }catch(e){
+          if(mine===seq)status(e?.code==='insufficient-balance'?'Not enough shop points.':'Request not confirmed. Try again or ask your teacher.');
+        }finally{busy=false;if(mine===seq)render()}
+      };
+      item.append(btn);
+    }
+    list.append(item);
+  }
+}
+function listen(ref,accept,mySeq){
+  stops.push(FS.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+    if(mySeq!==seq||snap.metadata.fromCache)return;
+    accept(snap);
+    const hasData=state.synced?.size===4;
+    state.ready=!!(hasData&&state.catalog?.enabled);
+    if(hasData){
+      state.balance=Math.max(0,pointValue(state.classData?.pts?.[state.sid])-pointValue(state.wallet?.spent));
+      if(!busy)status(state.ready?'Teacher approval required for every reward.':'Requests are not enabled for this class.');
+    }
+    render();
+  },()=>{
+    if(mySeq!==seq)return;
+    state.ready=false;state.synced?.clear();status('Shop not available for this account.');render();
+  }));
+}
+addEventListener('offline',drawCosmetics);addEventListener('online',drawCosmetics);
+render();
+try{
+ const b='https://www.gstatic.com/firebasejs/10.14.1/';
+ const [App,Auth,FStore]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);FS=FStore;
+ portal=App.initializeApp(CFG,'portal');const auth=Auth.getAuth(portal);db=FS.getFirestore(portal,DBID);
+ const root=(...p)=>FS.doc(db,'wonderly',TEACHER,...p);
+ Auth.onAuthStateChanged(auth,async user=>{
+   const mySeq=++seq;stops.forEach(f=>f());stops=[];busy=false;
+   const fallback=Object.hasOwn(worlds,queryCls)?queryCls:'4A';
+   state={catalog:null,cls:fallback,pending:new Map(),ready:false,synced:new Set()};render();
+   if(!user){status('Sign in from My World to see your class shop.');return}
+   status('Checking class access…');
+   try{
+    const me=(await FS.getDocFromServer(root('students',user.uid))).data();
+    if(mySeq!==seq)return;
+    if(!me?.active||!Object.hasOwn(worlds,me.cls)){status('Shop is not enabled for this account.');return}
+    Object.assign(state,{uid:user.uid,cls:me.cls,sid:me.sid});render();
+    if(me.cls==='4A')stops.push(watchCosmetics(FS,db,TEACHER,user.uid,owned=>{if(mySeq===seq){state.owned=owned;drawCosmetics()}},()=>{if(mySeq===seq){state.owned=null;drawCosmetics()}}));
+    listen(root('rewardCatalog',me.cls),s=>{state.catalog=s.data();state.synced.add('catalog')},mySeq);
+    listen(root('classes',me.cls),s=>{state.classData=s.data();state.synced.add('class')},mySeq);
+    listen(root('shopWallets',user.uid),s=>{state.wallet=s.data();state.synced.add('wallet')},mySeq);
+    const q=FS.query(FS.collection(db,'wonderly',TEACHER,'rewardRequests'),FS.where('uid','==',user.uid));
+    listen(q,s=>{state.pending=new Map(s.docs.map(d=>[d.data().rewardId,d.data()]));state.synced.add('req')},mySeq);
+   }catch(e){if(mySeq===seq)status('Shop not available for this account.')}
+ });
+}catch(e){status('Could not load the shop. No points were spent.')}
+</script>
