@@ -187,7 +187,7 @@ table.t th{color:var(--muted);font-weight:500;font-size:.8rem}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,where,increment,writeBatch,serverTimestamp,getDoc,getDocFromServer,runTransaction} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,where,increment,writeBatch,serverTimestamp,getDoc,getDocFromServer,getDocsFromServer,runTransaction} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const app=initializeApp({"apiKey": "AIzaSyDRrJAOQIo-JxPpkjAa9K9rQNJpXYeSDOg", "authDomain": "gen-lang-client-0244358424.firebaseapp.com", "projectId": "gen-lang-client-0244358424", "storageBucket": "gen-lang-client-0244358424.firebasestorage.app", "messagingSenderId": "1092035885523", "appId": "1:1092035885523:web:a508545f427ebf84491726"});
 const auth=getAuth(app);
 const db=getFirestore(app,"ai-studio-missayoya-a965264c-05aa-42db-8bc3-acf9ab540f4e");
@@ -214,6 +214,35 @@ window.FB={auth,onAuth:(cb)=>onAuthStateChanged(auth,cb),signIn:(e,p)=>signInWit
    await setDoc(doc(wc('boards'),uid),{cls,ver,active:true,email,createdAt:Date.now()});
    return uid;
   },
+  async badgeAdmin(){
+   const teacherUid=TU();if(!teacherUid)throw Error('not-signed-in');
+   const {BADGES}=await import('./wonderly-badge-catalog.mjs');
+   const verify=()=>{if(TU()!==teacherUid)throw Error('not-signed-in')};
+   const items=(cls,sid)=>collection(db,'wonderly',teacherUid,'badgeAwards',cls,'students',sid,'items');
+   const vouchers=await import('./wonderly-voucher.mjs');verify();
+   const FS={doc,runTransaction,serverTimestamp};
+   return {catalog:BADGES,
+    async getVoucher(cls,sid){
+      verify();const snap=await getDocFromServer(doc(db,'wonderly',teacherUid,'badgeVouchers',cls,'students',sid,'items',vouchers.VOUCHER_ID));verify();
+      return vouchers.voucherStatus(snap.data(),cls,sid);
+    },
+    async issueVoucher(uid,cls,sid){verify();return vouchers.issueCollectionVoucher(FS,db,teacherUid,{cls,sid,uid})},
+    async redeemVoucher(cls,sid){verify();return vouchers.redeemCollectionVoucher(FS,db,teacherUid,{cls,sid})},
+    async list(cls,sid){verify();const snap=await getDocsFromServer(items(cls,sid));verify();return snap.docs.map(d=>({...d.data(),id:d.id}))},
+    async grant(uid,cls,sid,id){
+     verify();if(!Object.hasOwn(BADGES,id))throw Error('unknown-badge');
+     const member=doc(db,'wonderly',teacherUid,'students',uid),target=doc(items(cls,sid),id);
+     return runTransaction(db,async tx=>{
+      verify();
+      const [account,award]=await Promise.all([tx.get(member),tx.get(target)]),a=account.data();
+      if(!a||a.active!==true||a.cls!==cls||a.sid!==sid)throw Error('student-membership-changed');
+      if(award.exists())return 'already-awarded';
+      tx.set(target,{badgeId:id,cls,sid,issuedToUid:uid,at:serverTimestamp()});
+      return 'awarded';
+     });
+    }
+   };
+  },
   async photoAdmin(){
    const teacherUid=TU();if(!teacherUid)throw new Error('not-signed-in');
    const {createPhotoAdapter}=await import('./photo6a-firebase.mjs');
@@ -229,10 +258,11 @@ window.FB={auth,onAuth:(cb)=>onAuthStateChanged(auth,cb),signIn:(e,p)=>signInWit
   saveRewardCatalog:(cls,data)=>setDoc(doc(wc('rewardCatalog'),cls),data,{merge:true}),
   setRoster:(cls,data)=>setDoc(doc(wc('roster'),cls),data),
   sendReply:(uid,messageId,text)=>setDoc(doc(wc('studentReplies'),uid,'items',messageId),{replyTo:messageId,text,at:serverTimestamp()}),
-  async publishRecords(records){
-   const batch=writeBatch(db),ref=wc('records');
-   for(const [uid,data] of records)batch.set(doc(ref,uid),data);
-   await batch.commit();
+  async publishRecords(cls,records){
+   const uid=TU();if(!uid)throw Error('not-signed-in');
+   const {publishAcademicRecords}=await import('./wonderly-academic-points.mjs');
+   if(TU()!==uid)throw Error('not-signed-in');
+   return publishAcademicRecords({doc,increment,runTransaction},db,uid,cls,records);
   },
   async addPts(cls,sid,v,why,kind='auto'){
    const at=Date.now(),id=sid+'_'+String(1e14-at).padStart(15,'0')+'_'+Math.random().toString(36).slice(2,5);
@@ -1248,6 +1278,7 @@ ${lookPanel()}<h3 style="margin:10px 0 6px">${tr('timetable')}</h3>${cl.length?t
 /* ---------- render ---------- */
 function applyLang(){const a=$('#app');a.dir=cfg.lang==='ar'?'rtl':'ltr';document.documentElement.lang=cfg.lang;applyLook()}
 function render(){
+  if(wbBadgeDialog&&(!authed||view!=='wonderly'||fc!==wbBadgeDialog.dataset.cls||!wbBadgeAccount(fc,wbBadgeDialog.dataset.uid)))wbCloseBadges();
   if(!authed||view!=='wonderly'||fc!=='6A')wbClosePhoto();
   applyLang();$('#app').classList.toggle('locked',!authed);
   if(fbFail){$('#view').innerHTML='<div class="empty">Could not load the app services. Check your internet connection and reload.<br>تعذر التحميل. تأكدي من الإنترنت وأعيدي فتح الصفحة.</div>';return}
@@ -1402,7 +1433,7 @@ function wbStart(){
         L('rewardRequests',['status','==','pending'],a=>{WB.rewardRequests=a.sort((x,y)=>wbMessageMillis(y.at)-wbMessageMillis(x.at))}),
         L('messages',null,a=>{WB.messages=a.sort((x,y)=>wbMessageMillis(y.at)-wbMessageMillis(x.at))})];
 }
-function wbStop(){wbClosePhoto();wbUn.forEach(u=>{try{u&&u()}catch(e){}});wbUn=[];wbReplyDrafts.clear();wbRepliesOpen.clear();wbRepliesSent.clear();wbRepliesPending.clear()}
+function wbStop(){wbCloseBadges();wbClosePhoto();wbUn.forEach(u=>{try{u&&u()}catch(e){}});wbUn=[];wbReplyDrafts.clear();wbRepliesOpen.clear();wbRepliesSent.clear();wbRepliesPending.clear()}
 function wbAfter(){wbMirror();wbSync();if(view==='wonderly'){const a=document.activeElement;if(a&&(a.id==='wb-pin'||a.dataset?.wbReplyText||a.closest?.('#wb-reward-catalog')))return;render()}}
 /* board attendance flows into the normal attendance page */
 function wbMirror(){
@@ -1443,27 +1474,37 @@ async function wbPublish(cls){
 }
 let wbRecBusy=false,wbPointBusy=false;
 const wbHot=(en,ar)=>cfg.lang==='ar'?ar:en;
-function wbBuildRec(st){
+function wbBuildRec(st,pointsFor){
   const cls=st.cls,sid=st.sid,o={cls,sid,as:[],hw:[],att:{p:0,l:0,a:0},sup:{ok:0,miss:0},at:0};
   Object.keys(D).forEach(k=>{const x=D[k];if(!x||x.cls!==cls)return;
-    if(x.t==='as'){const v=((D['asr_'+(x.id||k)]||{}).r||{})[sid];if(v!=null&&v!=='')o.as.push({t:x.title,d:x.date,m:x.max,s:v})}
-    else if(x.t==='hw'){const v=((D['hwr_'+(x.id||k)]||{}).r||{})[sid];o.hw.push({t:x.title,g:x.given,du:x.due||'',mx:x.max,s:(v&&v.s)||'',m:v&&v.m!=null?v.m:null})}
+    if(x.t==='as'){const v=((D['asr_'+(x.id||k)]||{}).r||{})[sid];if(v!=null&&v!=='')o.as.push({t:x.title,d:x.date,m:x.max,s:v,key:'as_'+(x.id||k)})}
+    else if(x.t==='hw'){const v=((D['hwr_'+(x.id||k)]||{}).r||{})[sid];o.hw.push({t:x.title,g:x.given,du:x.due||'',mx:x.max,s:(v&&v.s)||'',m:v&&v.m!=null?v.m:null,key:'hw_'+(x.id||k)})}
     else if(x.t==='att'){const v=x.r&&x.r[sid];if(v==='p'||v==='l'||v==='a')o.att[v]++}
     else if(x.t==='sup'){const v=x.r&&x.r[sid];if(Array.isArray(v)){if(v.length)o.sup.miss++;else o.sup.ok++}}
   });
   o.as.sort((a,b)=>String(b.d).localeCompare(String(a.d)));o.hw.sort((a,b)=>String(b.g).localeCompare(String(a.g)));
-  o.as=o.as.slice(0,30);o.hw=o.hw.slice(0,30);return o;
+  o.as=o.as.slice(0,30);o.hw=o.hw.slice(0,30);
+  const candidates=Object.fromEntries([...o.as,...o.hw].map(row=>[row.key,pointsFor(row.key,row)]).filter(([,v])=>v!==null));
+  for(const row of [...o.as,...o.hw])delete row.key;
+  return {data:o,candidates};
 }
 async function wbPublishRecords(cls){
   if(wbRecBusy||!loaded||!WB.got.students||WB.err2)return;
+  const publishState=WB,teacherUid=FB.auth.currentUser?.uid;
+  if(!teacherUid)return;
   const roster=WB.students.filter(x=>x.active&&x.cls===cls);
   if(!roster.length){toast(wbHot('No active student accounts in this class.','مفيش حسابات طلاب مفعّلة في الفصل ده.'));return}
-  if(roster.length>450){toast(wbHot('Class is too large to publish in one go.','عدد الطلاب أكبر من الحد للنشر مرة واحدة.'));return}
-  if(!confirm(wbHot('Publish marks, homework and attendance summaries for '+cls+'?','انشري الدرجات والواجب وملخص الحضور لفصل '+cls+'؟')))return;
-  const at=Date.now(),records=roster.map(st=>[st.id,Object.assign(wbBuildRec(st),{at})]);
+  if(roster.length>160){toast(wbHot('Class is too large to publish in one go.','عدد الطلاب أكبر من الحد للنشر مرة واحدة.'));return}
+  if(!confirm(wbHot('Publish marks, homework and attendance summaries and add newly earned points for '+cls+'?','انشري الدرجات والواجب وملخص الحضور وزوّدي النقاط المستحقة لفصل '+cls+'؟')))return;
   wbRecBusy=true;
-  try{await FB.wb.publishRecords(records);toast(wbHot('Student records published.','تم نشر سجلات الطلاب.'))}
-  catch(e){toast(wbHot('Publish failed: ','النشر ما تمش: ')+(e?.code||'unknown'))}
+  try{
+    const {pointsFor}=await import('./wonderly-academic-points.mjs');
+    if(!authed||!loaded||fc!==cls||WB!==publishState||FB.auth.currentUser?.uid!==teacherUid)return;
+    const at=Date.now(),records=roster.map(st=>{const {data,candidates}=wbBuildRec(st,pointsFor);return {uid:st.id,data:{...data,at},candidates}});
+    const count=await FB.wb.publishRecords(cls,records);
+    toast(count?wbHot('Student records and new academic points published.','تم نشر سجلات الطلاب والنقاط الدراسية الجديدة.'):wbHot('Student records published. No new academic points.','تم نشر سجلات الطلاب. مفيش نقاط دراسية جديدة.'));
+  }
+  catch(e){toast(wbHot('Publish failed: ','النشر ما تمش: ')+(e?.code||e?.message||'unknown'))}
   finally{wbRecBusy=false}
 }
 function wbSync(){
@@ -1571,7 +1612,89 @@ function vWonder(){
     (cd?wbDetail('jobs',wbHot('Class jobs','وظايف الفصل'),wbJobsPanel(cd,sts)):'')+
     wbDetail('history',wbHot('Class history by date','سجل الفصل حسب التاريخ'),wbHistory(fc,nm))+
     msgCard+wbDetail('reward-settings',wbHot('Reward prices and availability','أسعار المكافآت وإتاحتها'),wbRewardCatalog(fc))+wbDetail('rewards',wbHot('Reward requests','طلبات المكافآت'),wbRewardPanel(fc,sts))+
+    wbDetail('badges',wbHot('Award badges','منح الشارات'),wbBadgePanel(fc,sts,have))+
     (fc==='6A'?wbDetail('photo6a',wbHot('6A photo consent and review','إذن ومراجعة صور 6A'),wbPhotoPanel(sts,have)):'')+`</section>`;
+}
+let wbBadgeDialog=null;
+function wbCloseBadges(){if(wbBadgeDialog?.open)wbBadgeDialog.close()}
+function wbBadgeAccount(cls,uid){
+ if(!wbReplyID(uid)||!WB.got.students)return null;
+ return WB.students.find(a=>a.id===uid&&a.active===true&&a.cls===cls)||null;
+}
+function wbBadgePanel(cls,roster,accounts){
+ if(!WB.got.students)return `<p>${wbHot('Waiting for confirmed student accounts.','مستنيين نتأكد من حسابات الطلاب.')}</p>`;
+ const rows=roster.filter(x=>Object.hasOwn(accounts,x.id)&&wbBadgeAccount(cls,accounts[x.id].id));
+ return rows.length?`<p>${wbHot('Choose a student to see and award their private badges.','اختاري طالب عشان تشوفي الشارات بتاعته وتمنحيه شارات جديدة.')}</p>`+
+ rows.map(x=>`<div class="line"><b>${esc(x.name)}</b><button type="button" class="btn" data-act="wb-badge-student" data-s="${esc(accounts[x.id].id)}">${wbHot('View badges','عرض الشارات')}</button></div>`).join(''):
+ `<p>${wbHot('No active linked students in this class.','مفيش حسابات طلاب مربوطة ومفعلة في الفصل ده.')}</p>`;
+}
+async function wbBadgeStudent(uid){
+ const cls=fc,member=wbBadgeAccount(cls,uid),student=member&&students(cls).find(s=>s.id===member.sid);
+ if(!student||view!=='wonderly'||wbBadgeDialog?.open)return;
+ const dialog=document.createElement('dialog'),heading=document.createElement('h2'),status=document.createElement('p'),list=document.createElement('div'),close=document.createElement('button');
+ const voucherPanel=document.createElement('section');voucherPanel.style.cssText='margin:14px 0;padding:12px;border:1px solid #bfa1de;border-radius:12px;background:#f1e6fa;color:#34204b';voucherPanel.setAttribute('aria-label','Wonderly voucher');
+ Object.assign(dialog.dataset,{cls,uid});dialog.style.cssText='width:min(90vw,540px);max-height:84vh;overflow:auto;padding:18px;border-radius:16px';
+ heading.id='wb-badge-title';heading.textContent=student.name;dialog.setAttribute('aria-labelledby',heading.id);
+ status.setAttribute('role','status');status.textContent=wbHot('Loading private badges…','بنحمّل الشارات الخاصة…');
+ close.type='button';close.className='btn';close.textContent=wbHot('Close','قفل');close.onclick=()=>dialog.close();
+ dialog.append(heading,status,list,voucherPanel,close);document.body.append(dialog);wbBadgeDialog=dialog;
+ dialog.addEventListener('close',()=>{dialog.remove();if(wbBadgeDialog===dialog)wbBadgeDialog=null},{once:true});
+ dialog.showModal();
+ const current=()=>dialog.open&&wbBadgeDialog===dialog&&view==='wonderly'&&fc===cls&&wbBadgeAccount(cls,uid)?.sid===student.id;
+ let busy=false;
+ try{
+  const api=await FB.wb.badgeAdmin();if(!current())return;
+  const awarded=new Set((await api.list(cls,student.id)).filter(a=>a.cls===cls&&a.sid===student.id&&a.id===a.badgeId&&Object.hasOwn(api.catalog,a.id)).map(a=>a.badgeId));
+  if(!current())return;
+  let voucherState='loading';
+  const needed=Object.keys(api.catalog);
+  function showVoucher(){
+   voucherPanel.replaceChildren();
+   const title=document.createElement('h3'),p=document.createElement('p');
+   title.textContent=wbHot('Wonderly Voucher','فاؤتشر Wonderly');p.setAttribute('role','status');
+   const ready=needed.length===10&&needed.every(id=>awarded.has(id));
+   p.textContent=voucherState==='loading'?wbHot('Checking the voucher…','بنتحقق من الفاوتشر…'):
+      voucherState==='issued'?wbHot('Issued once. Mark as redeemed when you hand out the classroom reward.','اتصدر مرة واحدة. سجّلي إنه اتستخدم لما تدي الجايزة في الفصل.'):
+      voucherState==='redeemed'?wbHot('Already redeemed.','اتستخدم خلاص.'):
+      voucherState==='missing'?(ready?wbHot('All 10 badges collected. Ready to issue.','جمع العشر شارات. تقدري تصدري الفاوتشر.'):
+      wbHot(awarded.size+' of 10 badges collected.','اتجمّع '+awarded.size+' من 10 شارات.')):
+      wbHot('Could not confirm voucher status. Check Firebase rules.','حالة الفاوتشر ما اتأكدتش. راجعي قواعد Firebase.');
+   voucherPanel.append(title,p);
+   const issue=voucherState==='missing'&&ready,redeem=voucherState==='issued';
+   if(!issue&&!redeem)return;
+   const b=document.createElement('button');b.type='button';b.className='btn';b.disabled=busy;
+   b.textContent=issue?wbHot('Issue voucher','اصدري الفاوتشر'):wbHot('Mark as redeemed','سجّلي إنه اتستخدم');
+   b.onclick=async()=>{
+    if(busy||!current()||!confirm(issue?wbHot('Issue one classroom voucher for this student?','تصدري فاوتشر واحد للطالب ده؟'):wbHot('Confirm the classroom reward was used?','متأكدة إن الجايزة اتستخدمت؟')))return;
+    busy=true;show();
+    try{
+     const r=await(issue?api.issueVoucher(uid,cls,student.id):api.redeemVoucher(cls,student.id));voucherState=r.state;
+    }catch{voucherState='unavailable'}
+    finally{busy=false;if(current())show()}
+   };
+   voucherPanel.append(b);
+  }
+  function show(){
+   list.replaceChildren();
+   for(const [id,b] of Object.entries(api.catalog)){
+    const row=document.createElement('div'),label=document.createElement('span'),button=document.createElement('button');
+    row.className='line';label.textContent=wbHot(b.label,b.titleAr||b.label);label.title=b.description||'';
+    button.type='button';button.className='btn';button.disabled=busy||awarded.has(id);
+    button.textContent=awarded.has(id)?wbHot('Awarded','اتمنحت'):wbHot('Award badge','امنحي الشارة');
+    button.onclick=async()=>{
+     if(busy||awarded.has(id)||!current())return;
+     busy=true;for(const x of list.querySelectorAll('button'))x.disabled=true;
+     try{await api.grant(uid,cls,student.id,id);if(current()){awarded.add(id);status.textContent=wbHot('Badge recorded. No points were changed.','الشارة اتسجلت من غير تغيير النقاط.')}}
+     catch{if(current())status.textContent=wbHot('Award not confirmed. Reopen before retrying.','منح الشارة ما اتأكدش. افتحي المراجعة تاني قبل المحاولة.')}
+     finally{busy=false;if(current())show()}
+    };
+    row.append(label,button);list.append(row);
+   }
+   showVoucher();
+  }
+  status.textContent=wbHot('Awarded badges are private to the student and teacher.','الشارات خاصة بين الطالب والمعلمة.');show();
+  api.getVoucher(cls,student.id).then(state=>{if(current()){voucherState=state;showVoucher()}}).catch(()=>{if(current()){voucherState='unavailable';showVoucher()}});
+ }catch{if(current())status.textContent=wbHot('Badges could not load. Check your connection and the Firebase rules.','الشارات ما اتحمّلتش. اتأكدي من النت وقواعد Firebase.')}
 }
 let wbPhotoDialog=null;
 function wbClosePhoto(){if(wbPhotoDialog?.open)wbPhotoDialog.close()}
@@ -1650,6 +1773,7 @@ function wbRewardPanel(cls,roster){
  }).join('')||`<p class="empty">${wbHot('No pending requests in this class.','مفيش طلبات مستنية في الفصل ده.')}</p>`;
 }
 async function wbAct(a,el){
+ if(a==='wb-badge-student')return wbBadgeStudent(el.dataset.s);
  if(a==='wb-photo-review')return wbPhotoReview(el.dataset.s);
  if(a==='wb-save-reward-catalog'){
   const cls=fc, box=el.closest('#wb-reward-catalog');

@@ -1,32 +1,92 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wonderly Rewards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap">
 <style>
-*{box-sizing:border-box} :root{font:16px system-ui;color:#fff5e3;background:#201830;--a:#f1cf7a}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% 0,var(--glow,#493354),transparent 65%)}
-main{max-width:850px;margin:auto;padding:max(22px,env(safe-area-inset-top)) 17px max(24px,env(safe-area-inset-bottom))}
-a,button{color:inherit}a:focus-visible,button:focus-visible{outline:3px solid var(--a);outline-offset:3px}
-header{padding:24px 21px;border:1px solid #ffffff36;border-radius:19px;background:#161222b3}
-h1{font:700 clamp(2rem,8vw,3.15rem)/1 Georgia;margin:.35rem 0 .6rem;color:var(--a)}
-h2{margin:0;font-size:1.1rem}p{line-height:1.5;margin:.5rem 0}.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750}
-.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px;padding:0}
-li{display:flex;flex-direction:column;align-items:center;text-align:center;background:#2b233d;border:1px solid #ffffff30;border-radius:15px;padding:14px 10px;min-width:0}
-li img{width:min(125px,100%);aspect-ratio:1;object-fit:contain;display:block;margin-bottom:6px}
-li p{color:var(--a);font-weight:750}.caption{font-size:.83rem;color:#e5dcf0;font-weight:400}
-li button{font:inherit;font-weight:750;border:1px solid var(--a);border-radius:10px;background:#20182e;padding:.5rem .7rem;margin-top:9px}
-li button:disabled{border-color:#ffffff38;opacity:.65} #balance{color:var(--a);font-weight:750}
-footer{font-size:.9rem;color:#e5dcf0;line-height:1.4}.status{display:inline-block;margin-top:.55rem;padding:.35rem .65rem;background:#423448;border-radius:.4rem;font-weight:650}
+*,*::before,*::after{box-sizing:border-box}
+:root{font:16px "Nunito",system-ui,sans-serif;color:#fff8e8;background:#14131f;color-scheme:dark;--accent:#ffe5a1;--paper:#271f35;--panel:#261f35f2;--panel-dark:#171526;--muted:#f0e4e0;--line:#ffe7b34d;--glow:#493354}
+:root[data-theme=jungle]{--accent:#ffe494;--panel:#16352bef;--panel-dark:#091e19;--muted:#e1efdc;--line:#ffdf8c66}
+:root[data-theme=ninja]{--accent:#ffdfad;--panel:#4b2429f1;--panel-dark:#2b151d;--muted:#ffe8da;--line:#ffc08967}
+:root[data-theme=cloud]{--accent:#fff0ad;--panel:#313c71f1;--panel-dark:#1a2345;--muted:#efeaff;--line:#d8ceff8c}
+:root[data-theme=wonder]{--accent:#ffe2ae;--panel:#4a2e63f0;--panel-dark:#22152f;--muted:#f7e7fa;--line:#f4c6fd73}
+body{margin:0;min-height:100vh;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(0deg,#080b13ee,#10111fc0 60%,#17132190),var(--shop-bg,none) center/cover no-repeat,var(--glow)}
+main{width:min(100%,1110px);margin:auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(25px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+a,button{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+header{position:relative;isolation:isolate;overflow:hidden;padding:clamp(17px,4vw,34px);border:1px solid var(--line);border-radius:24px;background:var(--panel-dark);box-shadow:0 15px 45px #0007}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--panel-dark) 5%,#101125a0 100%),var(--shop-hero,none) center 44%/cover no-repeat}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;background:var(--panel-dark);color:var(--accent);font-weight:900;border:1px solid var(--line);border-radius:12px;text-decoration:none}
+.hero-content{display:flex;align-items:center;gap:clamp(10px,3vw,28px);margin-top:10px}
+.emblem{width:clamp(62px,15vw,138px);aspect-ratio:1;object-fit:contain;flex:none;filter:drop-shadow(0 6px 8px #0007)}
+.hero-copy{min-width:0}
+h1,h2,.tile-name{font-family:"Fredoka","Nunito",system-ui,sans-serif}
+h1{font-size:clamp(2rem,7.5vw,4.05rem);font-weight:700;line-height:1;margin:.18em 0 .16em;color:#fff8eb;text-shadow:0 3px 10px #160e22ce;overflow-wrap:anywhere}
+h2{margin:0;font-size:clamp(1.3rem,4.6vw,1.75rem);font-weight:650;line-height:1.12}
+p{line-height:1.42;margin:.4rem 0}
+.eyebrow{color:var(--accent);font-size:.72rem;text-transform:uppercase;letter-spacing:.095em;font-weight:900}
+.hero-copy p{color:var(--muted);max-width:45ch;font-weight:780}
+.hero-status{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:15px}
+.status,#balance{max-width:100%;margin:0;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--panel-dark);font-size:.88rem;font-weight:800}
+#balance{color:var(--accent);font-size:1rem;font-weight:900;padding-left:39px;background:var(--shop-currency,none) 9px center/24px 24px no-repeat,var(--panel-dark)}
+[hidden]{display:none!important}
+.shelf{margin:19px 0 0;padding:clamp(11px,2.6vw,22px);background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 25px #0004}
+.shelf-heading{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--accent)}
+.shelf-heading img{width:42px;height:42px;object-fit:contain;flex:none}
+.shelf-heading p{font-size:.9rem;color:var(--muted);margin:.21em 0 0}
+.grid{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,2vw,14px);padding:0;margin:0}
+.grid li{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;padding:clamp(7px,1.75vw,15px);border:1px solid var(--line);border-radius:17px;background:var(--panel-dark);box-shadow:0 4px 12px #0004}
+.grid li img,.grid li canvas{width:min(100%,136px);height:auto;aspect-ratio:1;object-fit:contain;display:block;margin-bottom:6px;filter:drop-shadow(0 4px 7px #0008)}
+.grid li canvas{max-width:100%}
+.tile-name{margin:0;font-size:clamp(1rem,3.6vw,1.24rem);line-height:1.12;color:#fff8eb;overflow-wrap:anywhere}
+.grid li p{color:var(--accent);font-size:clamp(.83rem,3vw,1rem);font-weight:900}
+.caption{font-size:.84rem;line-height:1.25;color:var(--muted);margin:0 0 6px}
+.grid button{position:relative;width:100%;min-height:44px;font:inherit;font-size:.88rem;font-weight:900;padding:6px 8px;margin-top:auto;background:var(--accent);border:1px solid #ffedc7;border-radius:12px;color:#18121e;cursor:pointer}
+.grid button:hover:not(:disabled){filter:brightness(1.1)}
+.grid button:disabled{background:#ffffff13;border-color:var(--line);color:var(--muted);cursor:default}
+footer{font-size:.85rem;color:var(--muted);line-height:1.4;text-align:center;margin:16px 0 0;padding:10px 12px;border-radius:12px;background:var(--panel-dark)}
+@media(min-width:535px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:800px){.shelf-class .grid{grid-template-columns:repeat(5,minmax(0,1fr))}#cosmetics .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:338px){main{padding-inline:9px}header{padding:12px}.emblem{width:52px}.shelf{padding:8px}.grid{gap:6px}.tile-name{font-size:1rem}}
+/* Illustrated title plaque and framed reward cards, in the student site's world palette. */
+:root{--paper-hi:#fff7de;--paper-lo:#ead7a7;--paper-ink:#3f2827;--paper-muted:#5f4236;--ornament:#d1a44f}
+:root[data-theme=jungle]{--paper-hi:#f1f9d9;--paper-lo:#d1e8ae;--paper-ink:#193b2e;--paper-muted:#344e30;--ornament:#bd9d49}
+:root[data-theme=ninja]{--paper-hi:#fff0d9;--paper-lo:#f7d5b2;--paper-ink:#4f2229;--paper-muted:#714733;--ornament:#c7784d}
+:root[data-theme=cloud]{--paper-hi:#fff9ff;--paper-lo:#e7d9fc;--paper-ink:#392261;--paper-muted:#4e3a72;--ornament:#cfad62}
+:root[data-theme=wonder]{--paper-hi:#fff4ed;--paper-lo:#efd4f4;--paper-ink:#49245f;--paper-muted:#624477;--ornament:#d3a251}
+body::before{background:linear-gradient(0deg,#0b081ca8,#12142d43 70%,#211d3633),var(--shop-bg,none) center/cover no-repeat,var(--glow)}
+header{border:2px solid var(--ornament);box-shadow:0 0 0 3px #211434,0 13px 30px #0008}
+header::before{background:linear-gradient(90deg,#171324e6 2%,#21163463 100%),var(--shop-hero,none) center 44%/cover no-repeat}
+.hero-content{align-items:center}
+.world-label{display:inline-block;margin-bottom:4px;border:1px solid var(--line);background:#211934ad;padding:4px 9px;border-radius:999px;color:var(--accent)}
+.shop-plaque{display:block;width:max-content;max-width:100%;border:solid transparent;border-width:0 clamp(16px,4.2vw,32px);border-image:var(--shop-plaque) 0 48 fill/0 clamp(16px,4.2vw,32px) stretch;background:#fff2c6;background-clip:padding-box;color:var(--paper-ink);text-shadow:0 1px 0 #fff9;font-size:clamp(1.55rem,5.4vw,3.35rem);padding:9px 5px 10px;text-align:center;margin:.15em 0 .21em}
+.shelf{border:2px solid var(--ornament);background:color-mix(in srgb,var(--panel-dark),transparent 16%);box-shadow:0 0 0 2px #211434,0 10px 25px #0007}
+.shelf-heading{padding:4px 3px 7px;border-bottom:1px solid var(--line)}
+.grid li{position:relative;overflow:hidden;border:2px solid var(--ornament);background:radial-gradient(ellipse at 52% 40%,#fffb 0%,transparent 62%),linear-gradient(155deg,var(--paper-hi),var(--paper-lo));color:var(--paper-ink);box-shadow:inset 0 0 0 3px #fff7,0 4px 12px #0006}
+.grid li::before,.grid li::after{content:"✦";position:absolute;top:3px;color:var(--ornament);font-size:13px;line-height:1;pointer-events:none}
+.grid li::before{left:5px}.grid li::after{right:5px}
+.grid li img,.grid li canvas{filter:drop-shadow(0 4px 5px #4020636b)}
+.tile-name{color:var(--paper-ink)}
+.caption{color:var(--paper-muted);font-weight:800}
+.grid li .price-tag{display:inline-flex;align-items:center;max-width:100%;padding:4px 9px 4px 27px;border:1px solid var(--ornament);border-radius:999px;background:var(--shop-currency,none) 5px center/17px 17px no-repeat,#fff6db;color:var(--paper-ink);font-size:.81rem;line-height:1.15}
+.grid li .price-note{font-size:.72rem;margin:0 0 2px;color:var(--paper-muted)}
+.grid button{border-color:var(--ornament);background:linear-gradient(#fff2bf,#edc671);color:#382235}
+.grid button:disabled{background:#fff9e676;border-color:var(--ornament);color:var(--paper-muted)}
 </style>
 <main>
-<header><div class="eyebrow">Wonderly by Ayoya <span id="world"></span></div><h1>Rewards Shop</h1><p>Spend your shop balance without changing your board score.</p><div class="status" id="status" role="status">Checking shop access…</div><p id="balance" hidden></p><a href="./student.html">Back to my world</a></header>
-<ul class="grid" id="rewards" aria-label="Class rewards"></ul>
-<section id="cosmetics" hidden><h2>Jungle outfits and accessories</h2><p>Buy once, then wear it whenever you want.</p><ul class="grid" id="cosmetic-items"></ul><p id="cosmetic-status" role="status"></p></section>
+<header>
+<a class="back" href="./student.html"><span aria-hidden="true">‹</span> Back to my world</a>
+<div class="hero-content"><img id="shop-emblem" class="emblem" alt="" width="138" height="138"><div class="hero-copy"><div class="eyebrow world-label">Wonderly by Ayoya <span id="world"></span></div><h1 class="shop-plaque">Rewards Shop</h1><p>Spend your shop balance without changing your board score.</p></div></div>
+<div class="hero-status"><div class="status" id="status" role="status">Checking shop access…</div><p id="balance" hidden></p></div>
+</header>
+<section class="shelf shelf-class" aria-labelledby="class-rewards-title"><div class="shelf-heading"><img id="shop-medal" alt="" width="42" height="42"><div><h2 id="class-rewards-title">Class rewards</h2><p>Request a reward from Miss Ayoya.</p></div></div><ul class="grid" id="rewards" aria-label="Class rewards"></ul></section>
+<section class="shelf" id="cosmetics" hidden aria-labelledby="cosmetic-title"><div class="shelf-heading"><img id="shop-costume" alt="" width="42" height="42"><div><h2 id="cosmetic-title">Jungle outfits and accessories</h2><p>Buy once, then wear it whenever you want.</p></div></div><ul class="grid" id="cosmetic-items"></ul><p id="cosmetic-status" role="status"></p></section>
 <footer>Class reward requests need teacher approval. Points are spent only once you get approval. The board score stays separate.</footer>
 </main>
 <script type="module">
 import {rewardDefinitions} from './wonderly-shop-config.mjs';
 import {buyCosmetic,watchCosmetics,cosmeticItems} from './wonderly-cosmetics-client.mjs';
-import {renderJungle} from './jungle-layers.mjs';
+import {renderJungle} from './jungle-layers-r3.mjs';
 import {requestReward} from './wonderly-reward-transactions.mjs';
 const CFG={"apiKey":"AIzaSyDRrJAOQIo-JxPpkjAa9K9rQNJpXYeSDOg","authDomain":"gen-lang-client-0244358424.firebaseapp.com","projectId":"gen-lang-client-0244358424","storageBucket":"gen-lang-client-0244358424.firebasestorage.app","messagingSenderId":"1092035885523","appId":"1:1092035885523:web:a508545f427ebf84491726"},DBID='ai-studio-missayoya-a965264c-05aa-42db-8bc3-acf9ab540f4e',TEACHER='mzQhhrFvayMYMUOFPcsd851HcUh2';
 const worlds={
@@ -48,10 +108,10 @@ function drawCosmetics(){
   if(!available)return;
   for(const [id,[label,price]] of Object.entries(cosmeticItems)){
     const [category,value]=id.split('-'), owned=state.owned.has(id);
-    const li=document.createElement('li'),canvas=document.createElement('canvas'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('button');
-    h.textContent=label;p.textContent=owned?'Owned':price+' points';b.type='button';b.textContent=owned?'Owned':'Buy';
+    const li=document.createElement('li'),canvas=document.createElement('canvas'),h=document.createElement('h3'),p=document.createElement('p'),b=document.createElement('button');
+    h.className='tile-name';h.textContent=label;p.className='price-tag';p.textContent=owned?'Owned':price+' points';b.type='button';b.textContent=owned?'Owned':'Buy';
     b.disabled=owned||busy||!navigator.onLine||state.balance<price;
-    canvas.style.cssText='width:116px;height:116px;object-fit:contain';canvas.setAttribute('aria-hidden','true');
+    canvas.setAttribute('aria-hidden','true');
     renderJungle(canvas,{base:'b01',[category]:value},{size:200,full:category!=='frame'}).catch(()=>canvas.hidden=true);
     b.onclick=async()=>{
       if(busy||!navigator.onLine||state.synced?.size!==4||state.catalog?.cosmeticsEnabled!==true||state.owned.has(id)||state.balance<price)return;
@@ -68,7 +128,17 @@ function drawCosmetics(){
 function render(){
   drawCosmetics();
   const [theme,name,tint]=worlds[state.cls];
-  document.documentElement.style.setProperty('--glow',tint);
+  const page=document.documentElement;
+  if(page.dataset.theme!==theme){
+    const prefix='./wb-'+theme+'-';
+    page.dataset.theme=theme;
+    page.style.setProperty('--glow',tint);
+    page.style.setProperty('--shop-bg',`url("${prefix}bg-profile.webp")`);
+    page.style.setProperty('--shop-hero',`url("${prefix}bg-card.webp")`);
+    page.style.setProperty('--shop-plaque',`url("${prefix}skin-nametag.png")`);
+    page.style.setProperty('--shop-currency',`url("${prefix}brand-currency.png")`);
+    for(const [id,asset] of [['shop-emblem','brand-emblem.png'],['shop-medal','icons-rewards.png'],['shop-costume','icons-character.png']])dr(id).src=prefix+asset;
+  }
   dr('world').textContent=' · '+name;
   const displayBalance=state.ready||(!dr('cosmetics').hidden&&Number.isFinite(state.balance));
   dr('balance').hidden=!displayBalance;
@@ -76,13 +146,13 @@ function render(){
   const list=dr('rewards');list.replaceChildren();
   for(const [id,entry] of Object.entries(rewardDefinitions)){
     if(state.cls==='6A'&&id==='bonus-hint')continue;
-    const item=document.createElement('li'),img=document.createElement('img'),title=document.createElement('h2'),cost=document.createElement('p'),flag=document.createElement('div');
-    img.alt='';img.src='./'+theme+'_shop_'+id+'.png';title.textContent=entry.label;
+    const item=document.createElement('li'),img=document.createElement('img'),title=document.createElement('h3'),cost=document.createElement('p'),flag=document.createElement('div');
+    img.alt='';img.src='./'+theme+'_shop_'+id+'.png';title.className='tile-name';title.textContent=entry.label;
     const price=state.catalog?.prices?.[id],active=Number.isSafeInteger(price)&&price>0&&price<=10000&&state.catalog?.enabled===true;
     const request=state.pending.get(id);
-    cost.textContent=(active?price:entry.price)+' points'+(active?'':' (starting price)');
+    cost.className='price-tag';cost.textContent=(active?price:entry.price)+' points';
     flag.textContent=({pending:'Waiting for teacher approval',approved:'Last request approved',declined:'Last request declined'})[request?.status]||'Teacher approval';flag.className='caption';
-    item.append(img,title,cost,flag);
+    item.append(img,title,cost);if(!active){const note=document.createElement('small');note.className='price-note';note.textContent='Starting price';item.append(note)}item.append(flag);
     if(state.ready&&state.catalog?.enabled&&active){
       const btn=document.createElement('button');btn.type='button';btn.textContent='Request reward';
       btn.disabled=busy||request?.status==='pending'||state.balance<price;

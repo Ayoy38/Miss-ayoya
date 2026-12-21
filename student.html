@@ -79,7 +79,7 @@ h1{font:900 28px/1.1 var(--ffs)}
 .pv2{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:2px 0 10px}
 .pv2 .full{width:min(42vw,190px);aspect-ratio:2/3;height:auto;border-radius:18px;background:radial-gradient(circle at 50% 30%,#fff4 0,#fff0 70%),#34457a;border:4px solid #f6dc8c;box-shadow:0 8px 18px #0009}
 .pv2 .bust{width:min(36vw,150px);aspect-ratio:1;height:auto;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff4 0,#fff0 70%),#34457a;border:4px solid #f6dc8c;box-shadow:0 8px 18px #0009}
-.world-4c .pv2 .full{aspect-ratio:4/5}
+.world-4c .pv2 .full{aspect-ratio:2/3}
 .pv2 .bust.fr,.hero canvas.nofr{border:0;border-radius:18px;background:none;box-shadow:none}
 .op.on{border-color:#fff;box-shadow:0 0 0 4px #ffd35a,0 0 16px #ffd35a}
 .op.lock{filter:grayscale(.8) brightness(.7)}
@@ -113,7 +113,7 @@ h1{font-size:var(--title)}
 .hero h1{display:inline-block;max-width:100%;line-height:1.1;overflow-wrap:anywhere;padding:4px 9px 5px;background:linear-gradient(120deg,var(--c1),var(--c2));border:1px solid var(--gold);border-radius:6px 15px 6px 15px;color:#fff6cd;box-shadow:0 3px 7px #0006}
 .hero .cap{margin-top:5px}
 .hero .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin-top:8px}
-.hero .pill{min-width:0;max-width:100%;min-height:38px;height:auto;margin:0;padding:6px 9px;border:1px solid var(--gold);border-image:none;border-radius:11px;background:#fff2c7;font-size:clamp(14px,4vw,21px);gap:4px;white-space:nowrap;box-shadow:0 2px 4px #0005}
+.hero .pill{min-width:0;max-width:100%;min-height:43px;height:auto;margin:0;padding:7px 4px;background:none;border:0 solid transparent;border-width:0 clamp(17px,5.8vw,28px);border-image:var(--world-pill) 0 132 fill/0 clamp(17px,5.8vw,28px) stretch;border-radius:0;font-size:clamp(14px,4vw,21px);gap:4px;white-space:nowrap;box-shadow:none}
 .hero .pill img{width:20px;height:20px;flex:none}
 .hero .pill small{font-size:clamp(10px,2.6vw,13px)}
 .hero .shop-link{color:#fff3cf;font:800 var(--caption)/1.2 var(--ff);text-underline-offset:3px;padding:8px 2px}
@@ -124,15 +124,84 @@ h1{font-size:var(--title)}
 .job .job-role,.job b{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:var(--caption);line-height:1.3}
 .job b{margin:0;text-align:end}
 .names{grid-template-columns:repeat(2,minmax(0,1fr))}
-.world-4b .panel:not(.big),.world-4c .panel:not(.big){border:2px solid var(--gold);border-image:none;border-radius:18px;padding:clamp(12px,3.7vw,22px);background:linear-gradient(160deg,#fff8ec,#fff1d8);filter:none;box-shadow:0 8px 18px #0006}
-.world-4c .panel:not(.big){background:linear-gradient(160deg,#fffaff,#f2e9ff)}
-.world-4b #nav,.world-4c #nav{gap:4px;background:linear-gradient(0deg,var(--c2) 88%,transparent);padding-top:9px}
-.world-4b .nv,.world-4c .nv{min-width:0;max-width:132px;height:54px;border:1px solid #ffffff25;border-image:none;border-radius:12px;background:var(--c2);color:#fff5df;text-shadow:none;font:800 var(--caption)/1.1 var(--ff);gap:3px;padding:4px 1px;transform:none;box-shadow:0 2px 9px #0005}
-.world-4b .nv.on,.world-4c .nv.on{border-color:var(--gold);background:var(--c1);color:#fff1ae}
-.world-4b .nv img,.world-4c .nv img{width:clamp(19px,5.8vw,26px);height:clamp(19px,5.8vw,26px)}
-.world-4c .nm{height:auto;min-height:46px;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;border:1px solid #bb9aea;border-image:none;border-radius:12px;background:linear-gradient(145deg,#fff6f3,#f2e8ff);font:800 var(--body)/1.2 var(--ff);padding:8px 7px;box-shadow:0 3px 8px #151b5650}
+/* Keep the creator's world artwork; fit content inside its safe interior. */
+#app .panel:not(.big){border:solid transparent;border-width:clamp(22px,6.6vw,34px) clamp(20px,6vw,34px) clamp(24px,7.5vw,40px);border-image:var(--world-note) var(--world-note-slice,80 108 90 105) fill/1 stretch;border-radius:0;background:none;padding:clamp(4px,1.3vw,9px);box-shadow:none;filter:drop-shadow(0 6px 10px #0008)}
+.world-4b{--world-note-slice:86 143 106 105}
+.world-4c{--world-note-slice:90 118 79 109}
+#nav{gap:4px;background:linear-gradient(0deg,#100d25bd 15%,transparent);padding-top:9px}
+.names .nm{width:100%;height:auto;min-height:48px;min-width:0;padding:0;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;color:var(--ink);display:grid;place-items:center}
+.names .nm .original-plate{display:block;position:relative;width:100%;aspect-ratio:5/1}
+.names .nm .original-plate img{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:5/1;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #26164575)}
+.names .nm .plate-text{position:absolute;inset-inline:var(--plate-side,13%);top:var(--plate-center,55%);transform:translateY(-50%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:var(--ink);font:900 clamp(11px,3.25vw,17px)/1 var(--ff);pointer-events:none}
+.names[data-world="4B"]{--plate-side:22%;--plate-center:66%}
+.names[data-world="4C"]{--plate-side:14%;--plate-center:73%}
+.names[data-world="6A"]{--plate-side:19%;--plate-center:60%}
+.names .nm .plate-text.compact{font-size:clamp(10px,2.7vw,14px)}
+.names .nm:focus-visible{outline:2px solid #ffe28d;outline-offset:2px;border-radius:12px}
+
 .world-4b .row b,.world-4c .row b,.world-4b .top .tr b,.world-4c .top .tr b{font-size:var(--body);overflow-wrap:anywhere}
 .world-4b .panel h2,.world-4c .panel h2{line-height:1.2}
+/* Keep the original illustrated skin on all four buttons, including Me and Mail. */
+#nav{align-items:flex-end}
+#nav .nv.classic-nav{min-width:0;height:66px;border:0 solid transparent;border-width:0 clamp(14px,5.6vw,30px);border-image:var(--classic-nav) 0 60 fill/0 clamp(14px,5.6vw,30px) stretch;border-radius:0;background:none;box-shadow:none;color:var(--ink);text-shadow:0 1px 0 #fffd;font:900 clamp(12px,3.7vw,15px)/1 var(--ff);gap:1px;padding:3px 0 4px;white-space:nowrap}
+#nav .nv.classic-nav.on{border-image-source:var(--classic-nav-selected);transform:translateY(-3px)}
+#nav .nv.classic-nav img{width:clamp(23px,7.2vw,31px);height:clamp(23px,7.2vw,31px);flex:none}
+#nav .nv:focus-visible{outline:2px solid #ffdf90;outline-offset:1px}
+.hero .hero-id h1{font-size:clamp(34px,10.3vw,56px);line-height:1.08;text-wrap:balance}
+@media(max-width:360px){.hero .hero-id h1{font-size:clamp(31px,10vw,37px)}}
+
+.world-4b .op.lock{filter:none}
+.world-4b .op.lock canvas{filter:grayscale(.75) brightness(.66)}
+.ninja-lock-label{position:absolute;bottom:3px;inset-inline:4px;display:block;padding:3px 2px;border:1px solid #e5bd72;border-radius:8px;background:#281522df;color:#ffefc0;text-align:center;font:900 clamp(10px,2.8vw,13px)/1 var(--ff);pointer-events:none}
+.ninja-lock-note{margin:4px 0 9px;text-align:center;color:#fff1c9;font:800 clamp(12px,3.4vw,15px)/1.25 var(--ff)}
+.hero .wb-badge-link,.wb-badge-control{font:900 14px/1.2 var(--ff);color:#fff6df;background:#1d1936eb;border:1px solid var(--gold);border-radius:12px;padding:7px 10px;min-height:44px;cursor:pointer}
+.hero .wb-badge-link{display:inline-flex;align-items:center;gap:5px}
+.hero .wb-badge-link img{inline-size:27px;block-size:27px;object-fit:contain}
+.wb-badge-control:focus-visible,.wb-badge-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wb-badge-head{background:#1b1732;background:color-mix(in srgb,var(--c2) 76%,#151224);border:1px solid var(--gold);border-radius:20px;padding:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 8px 22px #0007}
+.wb-badge-eyebrow,.wb-badge-head h1,.wb-badge-summary{flex-basis:100%;margin:.2rem 0}
+.wb-badge-eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:900;color:#fff0b8}
+.wb-badge-head h1{color:#fffdf3}
+.wb-badge-summary{font-size:.95rem;color:#fff9ed}
+.wb-badge-voucher{margin:12px 0 0;padding:14px 17px;border:1px solid var(--gold);border-radius:16px;background:#24182ff2;color:#fff5dd;min-height:90px}
+.wb-badge-voucher h2{color:#fff0b8;font-size:1.14rem;text-align:left;margin:0 0 5px}
+.wb-badge-voucher p{font-size:.9rem;margin:0;line-height:1.35}
+.wb-badge-voucher img{float:right;object-fit:contain;margin-left:10px}
+.wb-badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0;list-style:none;margin:12px 0 0}
+.wb-badge-tile{text-align:center;min-width:0;padding:12px 8px;border:1px solid #ffedb64d;border-radius:16px;background:#19162ced;color:#fff7e4;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:0 4px 14px #0005}
+.wb-badge-tile img{width:min(95px,100%);height:auto;aspect-ratio:1;object-fit:contain}
+.wb-badge-locked img{filter:saturate(.22);opacity:.65}
+.wb-badge-tile h2{color:#fff5df;font-size:1.08rem;line-height:1.1;margin:0}
+.wb-badge-tile p{font-size:.85rem;line-height:1.3;margin:0 0 4px}
+.wb-badge-status{margin-top:auto;color:#e8ddeb;font-size:.83rem}
+.wb-badge-earned{border-color:var(--gold);background:color-mix(in srgb,var(--c2) 76%,#171225)}
+.wb-badge-earned .wb-badge-status{color:#fff0b8}
+.wb-badge-celebration{position:fixed;z-index:120;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:12px 18px;text-align:center;background:#191330;border:2px solid var(--gold);border-radius:13px;color:white;font-weight:900;box-shadow:0 5px 20px #0009;animation:wb-badge-pop .36s ease-out both}
+@keyframes wb-badge-pop{from{opacity:0;transform:translate(-50%,10px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(min-width:650px){.wb-badge-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.wb-badge-celebration{animation:none}}
+.premium-control,.premium-option,.premium-choices label{font:800 15px/1.2 var(--ff);color:#fff7e3;background:#28203bf4;border:1px solid var(--gold);border-radius:12px;min-height:44px;padding:8px 12px;cursor:pointer}
+.premium-control:focus-visible,.premium-option:focus-visible,.premium-choices input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.student-premium{background:#1c172eea;border:1px solid var(--gold);border-radius:18px;padding:clamp(10px,3vw,20px);margin:10px 0}
+.student-premium h1{margin:12px 0 6px;font-size:clamp(1.5rem,5vw,2.2rem)}
+.student-premium p,.premium-note{margin:6px 0;color:#fff1d8;line-height:1.35}
+.premium-gating,.premium-note{background:#211a37;border:1px solid #fff2ba65;border-radius:12px;padding:9px 12px}
+.premium-jump{display:block;margin:3px auto 12px;width:100%;max-width:380px}
+.premium-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0}
+.premium-option{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.premium-option img{width:min(112px,100%);height:auto;aspect-ratio:4/5;object-fit:contain}
+.premium-option[aria-pressed=true]{background:#473751;box-shadow:0 0 0 2px var(--gold)}
+.premium-lock{display:block;color:#fff0bb;font-size:.75rem}
+.premium-preview{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}
+.premium-preview canvas{width:min(41%,165px);height:auto;object-fit:contain;border:1px solid #fff2bd91;border-radius:15px;background:#28203bde}
+.premium-preview canvas:last-child{border-radius:50%;aspect-ratio:1}
+.premium-choices{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.premium-choices label{display:flex;align-items:center;gap:7px}
+.premium-choices input{accent-color:#ffe5a4}
+.premium-save{display:block;width:100%;background:#ffe7a3;color:#231a33}
+.premium-save:disabled{opacity:.64;cursor:not-allowed}
+.premium-status:empty{display:none}
+@media(min-width:650px){.premium-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -165,6 +234,11 @@ const TPL=document.getElementById('app').ownerDocument.querySelector('style').te
 function applyWorld(c){
   CLS=c;W=WORLDS[c]||null;document.body.classList.toggle('world-4b',c==='4B');document.body.classList.toggle('world-4c',c==='4C');const pf=W?'wb-'+W.pre+'-':'wb-ninja-';
   const st=document.querySelector('style');st.textContent=TPL.replace(/@P@/g,pf);
+  const root=document.documentElement.style;
+  root.setProperty('--classic-nav',`url("${pf}skin-nav.png")`);
+  root.setProperty('--classic-nav-selected',`url("${pf}skin-nav_selected.png")`);
+  root.setProperty('--world-note',`url("${pf}skin-panel-note.png")`);
+  root.setProperty('--world-pill',`url("${pf}skin-pill.png")`);
   if(W){const r=document.documentElement.style;r.setProperty('--c1',W.c1);r.setProperty('--c2',W.c2);r.setProperty('--gold',W.gold);r.setProperty('--ink',W.ink);r.setProperty('--ink2',W.ink2);r.setProperty('--hd',W.hd);['sT','sR','sB','sL','bT','bR','bB','bL'].forEach((n,i)=>r.setProperty('--'+n,W.ps[i]));
     document.body.style.backgroundImage=`linear-gradient(#0008,#000a),url(${pf}bg-profile.webp)`}
   else document.body.style.backgroundImage='linear-gradient(#1b1240,#0b0a1c)';
@@ -175,25 +249,40 @@ const imgs={};
 const load=u=>imgs[u]||(imgs[u]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}));
 const ch=n=>A('char',n);
 async function draw(cv,look,size,mode){
+  if(['01','02','03','04'].includes(look?.premium)){
+    const cls=CLS;
+    try{const m=await import('./wonderly-premium-render.mjs');if(CLS!==cls||!cv?.isConnected)return;const drawn=await m.renderPremium(cv,cls,{premium:look.premium,frame:look.frame===true,crown:look.crown===true},{size:size||400,full:mode==='full',isCurrent:()=>CLS===cls&&cv.isConnected});if(drawn)return;look={base:'b01'}}
+    catch{look={base:'b01'}}
+  }
+  if(CLS==='4B'){
+    try{const n=await import('./ninja-layers-r4.mjs');if(CLS==='4B')await n.renderNinja(cv,look,{size:size||400,full:mode==='full'});return}
+    catch(e){console.warn('4B avatar renderer unavailable',e?.message||'error')}
+  }
   if(CLS==='6A'){
-    try{const m=await import('./wonder-layers.mjs');if(CLS==='6A')await m.renderWonder(cv,look,{size:size||400,full:mode==='full'});return}
+    try{const m=await import('./wonder-layers-r4.mjs');if(CLS==='6A')await m.renderWonder(cv,look,{size:size||400,full:mode==='full'});return}
     catch(e){console.warn('6A avatar renderer unavailable',e?.message||'error')}
   }
   if(CLS==='4C'){
-    try{const c=await import('./cloud-layers.mjs');if(CLS==='4C')await c.renderCloud(cv,look,{size:size||400,full:mode==='full'})}
+    try{const c=await import('./cloud-layers-r3.mjs');if(CLS==='4C')await c.renderCloud(cv,look,{size:size||400,full:mode==='full'})}
     catch(e){console.warn('4C avatar renderer unavailable',e?.message||'error')}
     return;
   }
   if(CLS==='4A'){
-    try{const j=await import('./jungle-layers.mjs');if(CLS==='4A')await j.renderJungle(cv,look,{size:size||400,full:mode==='full'})}
+    try{const j=await import('./jungle-layers-r3.mjs');if(CLS==='4A')await j.renderJungle(cv,look,{size:size||400,full:mode==='full'})}
     catch(e){console.warn('4A avatar renderer unavailable',e?.name||'error')}
     return;
   }
   look=look||{};const x=(p,v)=>v?`${p}_${v}`:null,v2=W&&W.v2;
   const names=(CLS==='4A'?['base_'+(look.base||'b01')]:v2?[x('acc_back',look.back),'base_'+(look.base||'b01'),x('outfit',look.outfit),'hand_fist',x('acc_face',look.face),x('acc_head',look.head),x('acc_hand',look.hand),x('fx',look.fx)]:[x('acc_back',look.back),'base_'+(look.base||'b01'),x('outfit',look.outfit),x('acc_face',look.face),x('acc_head',look.head),x('acc_hand',look.hand),'hand_fist',x('fx',look.fx)]).filter(Boolean);
-  const im=await Promise.all(names.map(n=>load(ch(n)))),fr=CLS!=='4A'&&look.frame?await load(ch('frame_'+look.frame)):null;
+  const im=await Promise.all(names.filter(n=>CLS!=='4B'||mode==='full'||!n.startsWith('fx_')).map(n=>load(ch(n)))),fr=mode!=='full'&&look.frame?await load(ch('frame_'+look.frame)):null;
   if(v2){const full=mode==='full',w=size||400;cv.width=w;cv.height=full?Math.round(w*1.5):w;const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
-    im.forEach(i=>{if(!i)return;if(full)c.drawImage(i,0,0,cv.width,cv.height);else c.drawImage(i,0,0,1024,1024,0,0,w,w)});if(fr&&!full)c.drawImage(fr,0,0,w,w);return}
+    if(full){im.forEach(i=>i&&c.drawImage(i,0,0,cv.width,cv.height));return}
+    if(fr)c.drawImage(fr,0,0,w,w);
+    c.save();c.beginPath();c.rect(w*.08,w*.07,w*.84,w*.79);c.clip();
+    im.forEach(i=>{if(i){const k=w/845;c.drawImage(i,(w-1024*k)/2,w*.065,i.naturalWidth*k,i.naturalHeight*k)}});
+    c.restore();
+    if(fr){const iy=Math.round(fr.naturalHeight*.80);c.drawImage(fr,0,iy,fr.naturalWidth,fr.naturalHeight-iy,0,w*.8,w,w*.2)}
+    return}
   cv.width=cv.height=size||400;const k=cv.width/400,c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
   im.forEach(i=>i&&c.drawImage(i,-56*k,-20*k,512*k,640*k));if(fr)c.drawImage(fr,0,0,400*k,400*k);
 }
@@ -216,6 +305,18 @@ async function realDB(){
     watchEvents:(sid,cb,er)=>FS.onSnapshot(FS.query(FS.collection(db,'wonderly',TUID,'events'),FS.where('sid','==',sid),FS.limit(40)),s=>cb(s.docs.map(d=>d.data())),er),
     watchReplies:(u,cb,er)=>FS.onSnapshot(FS.query(FS.collection(db,'wonderly',TUID,'studentReplies',u,'items'),FS.orderBy('at','desc'),FS.limit(30)),s=>cb(s.docs.map(d=>d.data())),er),
     watchCosmetics:(u,cb,er)=>{let stop,closed=false;import('./wonderly-cosmetics-client.mjs').then(m=>{if(!closed)stop=m.watchCosmetics(FS,db,TUID,u,cb,er)}).catch(()=>{if(!closed)er()});return ()=>{closed=true;stop?.()}},
+    watchVoucher:(u,cls,sid,cb,er)=>{
+      if(!auth.currentUser||auth.currentUser.uid!==u||!['4A','4B','4C','6A'].includes(cls)||typeof sid!=='string'||!sid||sid.includes('/')){er();return ()=>{}}
+      return FS.onSnapshot(R('badgeVouchers',cls,'students',sid,'items','collection-complete'),{includeMetadataChanges:true},snap=>{
+        if(auth.currentUser?.uid===u&&!snap.metadata.fromCache)cb(snap.data());
+      },er);
+    },
+    watchBadges:(u,cls,sid,cb,er)=>{
+      if(!auth.currentUser||auth.currentUser.uid!==u||!['4A','4B','4C','6A'].includes(cls)||typeof sid!=='string'||!sid||sid.includes('/')){er();return ()=>{}}
+      return FS.onSnapshot(FS.collection(db,'wonderly',TUID,'badgeAwards',cls,'students',sid,'items'),{includeMetadataChanges:true},snap=>{
+        if(auth.currentUser?.uid===u&&!snap.metadata.fromCache)cb(snap.docs.map(d=>({id:d.id,data:d.data()})));
+      },er);
+    },
     watchRecord:(u,cb,er)=>FS.onSnapshot(R('records',u),s=>cb(s.exists()?s.data():null),er),
     watchProfile:(u,cb,er)=>FS.onSnapshot(R('profiles',u),s=>cb(s.exists()?s.data():null),er),
     saveLook:(u,c,sid,look)=>FS.setDoc(R('profiles',u),{cls:c,sid,look,at:FS.serverTimestamp()}),
@@ -239,7 +340,11 @@ async function showNames(c){
   let r=null;try{r=await DB.roster(c)}catch(e){}
   if(CLS!==c||S.view!=='names'||!$('#nl'))return;
   if(!r||!(r.students||[]).length){$('#nl').textContent='Your teacher has not opened this class yet.';return}
-  $('#nl').outerHTML=`<div class="names" style="margin:14px 0">${r.students.map(s=>`<button class="nm" data-s="${esc(s.id)}" data-v="${s.v||0}">${esc(s.n)}</button>`).join('')}</div>`;
+  const nameLabel=entry=>{
+    const label=esc(entry.n);
+    return `<span class="original-plate"><img src="${A('skin','nametag')}" alt="" width="400" height="80"><span class="plate-text${String(entry.n||'').length>13?' compact':''}">${label}</span></span>`;
+  };
+  $('#nl').outerHTML=`<div class="names" data-world="${esc(c)}" style="margin:14px 0">${r.students.map(s=>`<button class="nm" data-s="${esc(s.id)}" data-v="${s.v||0}">${nameLabel(s)}</button>`).join('')}</div>`;
   app.querySelectorAll('.nm').forEach(b=>b.onclick=()=>showPin(c,b.dataset.s,+b.dataset.v,b.textContent));
 }
 function showPin(c,sid,v,name){
@@ -256,7 +361,9 @@ function showPin(c,sid,v,name){
 }
 let owned4a=new Set();
 let unsub=[], replyState={status:"loading",items:[]}, authVersion=0;
-function stopWatch(){unsub.forEach(u=>{try{u&&u()}catch(e){}});unsub=[]}
+let studentBadges=null,badgeNotice=null,badgeInitFailed=false;
+let premiumMount=null,premiumVoucher={state:'loading',data:null};
+function stopWatch(){premiumMount?.dispose();premiumMount=null;premiumVoucher={state:'loading',data:null};studentBadges?.dispose();studentBadges=null;badgeInitFailed=false;badgeNotice?.remove();badgeNotice=null;unsub.forEach(u=>{try{u&&u()}catch(e){}});unsub=[]}
 async function enter(u,version){
   let me=null;try{me=await DB.me(u.uid)}catch(e){}
   if(version!==authVersion||DB.uid()!==u.uid)return;
@@ -278,6 +385,22 @@ async function enter(u,version){
   unsub.push(DB.watchProfile(u.uid,d=>{S.prof=d;redraw()},()=>{}));
   unsub.push(DB.watchEvents(me.sid,a=>{S.ev=(a||[]).filter(x=>x.cls===me.cls).sort((x,y)=>y.at-x.at);redraw()},()=>{}));
   unsub.push(DB.watchRecord(u.uid,d=>{S.rec=d;redraw()},()=>{}));
+  import('./wonderly-badge-student.mjs').then(({createBadgeStudent})=>{
+    const current=()=>version===authVersion&&DB.uid()===u.uid&&S.me===me;
+    if(!current())return;
+    const feature=createBadgeStudent({scope:JSON.stringify([TUID,me.cls,me.sid]),cls:me.cls,sid:me.sid,notify:badgeCelebrate});
+    studentBadges=feature;
+    if(DB.watchBadges)unsub.push(DB.watchBadges(u.uid,me.cls,me.sid,items=>{if(current()&&studentBadges===feature)feature.update(items)},()=>{if(current()&&studentBadges===feature)feature.unavailable()}));
+    else feature.unavailable();
+    const voucherResult=(state,data)=>{
+      if(!current()||studentBadges!==feature)return;
+      premiumVoucher={state,data};premiumMount?.update();
+      if(state==='ready')feature.voucher(data);else feature.voucherUnavailable();
+    };
+    if(DB.watchVoucher)unsub.push(DB.watchVoucher(u.uid,me.cls,me.sid,data=>voucherResult('ready',data),()=>voucherResult('unavailable',null)));
+    else voucherResult('unavailable',null);
+    if(S.view==='badges')showBadges();
+  }).catch(()=>{if(version!==authVersion||DB.uid()!==u.uid)return;badgeInitFailed=true;premiumVoucher={state:'unavailable',data:null};premiumMount?.update();if(S.view==='badges'&&!studentBadges&&$('#wbBadgesLoading'))$('#wbBadgesLoading').textContent='Badges could not load. Reload and try again.'});
   showHome();
 }
 const myLook=()=>{if(S.draft)return S.draft;if(S.prof&&S.prof.look)return S.prof.look;const m=((S.cls&&S.cls.students)||[]).find(s=>s.id===S.me.sid);return (m&&m.look)||{base:'b01'}};
@@ -285,17 +408,30 @@ const shortNames=l=>{const c={};l.forEach(s=>{const f=first(s.name);c[f]=(c[f]||
 const topFive=()=>{const l=(S.cls&&S.cls.students)||[],nm=shortNames(l),P=(S.cls&&S.cls.pts)||{};return l.map((s,i)=>({id:s.id,n:nm[i],p:P[s.id]||0})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)).slice(0,5)};
 const myPts=()=>((S.cls&&S.cls.pts)||{})[S.me.sid]||0;
 function setNav(on){
-  disposeStudentPhoto();
+  premiumMount?.dispose();premiumMount=null;disposeStudentPhoto();
   nav.hidden=false;
-  nav.innerHTML=[['home','Home','points'],['grades','School','homework'],['char','Me','character'],['mail','Mail','mailbox']].map(([k,t,ic])=>`<button class="nv${on===k?' on':''}" aria-current="${on===k?'page':'false'}" data-k="${k}"><img alt="" src="${A('icons',ic)}">${t}</button>`).join('');
+  nav.innerHTML=[['home','Home','points'],['grades','School','homework'],['char','Me','character'],['mail','Mail','mailbox']].map(([k,t,ic])=>`<button class="nv classic-nav${on===k?' on':''}" aria-current="${on===k?'page':'false'}" data-k="${k}"><img alt="" src="${A('icons',ic)}">${t}</button>`).join('');
   nav.querySelectorAll('.nv').forEach(b=>b.onclick=()=>{S.draft=null;({home:showHome,grades:showGrades,char:showChar,mail:showMail})[b.dataset.k]()});
+}
+function badgeCelebrate(message){
+  badgeNotice?.remove();const bubble=document.createElement('div');bubble.className='wb-badge-celebration';
+  bubble.setAttribute('role','status');bubble.textContent=message;document.body.append(bubble);badgeNotice=bubble;
+  setTimeout(()=>{bubble.remove();if(badgeNotice===bubble)badgeNotice=null},3600);
+}
+function showBadges(){
+  S.view='badges';setNav('badges');
+  app.innerHTML='<section id="wbBadgesView"><button type="button" id="wbBadgeBack" class="wb-badge-control">‹ Back to Home</button><p class="wb-badge-summary" id="wbBadgesLoading" role="status">Loading badges…</p></section>';
+  const target=$('#wbBadgesView'),goBack=()=>{showHome();$('#wbBadgeOpen')?.focus({preventScroll:true})};
+  $('#wbBadgeBack').onclick=goBack;
+  if(badgeInitFailed)$('#wbBadgesLoading').textContent='Badges could not load. Reload and try again.';
+  studentBadges?.mount(target,{title:S.me.cls+' · '+W.title,onBack:goBack});
 }
 function showHome(){
   S.view='home';setNav('home');const m=S.me,look=myLook(),sid=m.sid;
   const at=S.day&&S.day.r&&S.day.r[sid],su=(S.day&&S.day.s&&S.day.s[sid])||'none',a=ATTT[at]||['Not marked yet',''],s=SUPT[su]||SUPT.none;
   const jobs=(S.cls&&S.cls.jobs)||[],mine=jobs.filter(j=>j.who===sid).map(j=>j.key),sts={};((S.cls&&S.cls.students)||[]).forEach(x=>sts[x.id]=x);
   const myJobs=JOBS.filter(j=>mine.includes(j[0]));
-  app.innerHTML=`<div class="hero${look.frame?' fr':''}"><canvas></canvas><div class="hero-id"><h1>${esc(first(m.name))}</h1><div class="cap">${esc(m.cls)} · ${esc(W.title)}</div><div class="hero-actions"><div class="pill"><img alt="" src="${A('brand','currency')}"><span>${myPts()}</span><small>points</small></div><a class="shop-link" href="./wonderly-shop.html?class=${encodeURIComponent(m.cls)}">Shop preview</a></div></div></div>
+  app.innerHTML=`<div class="hero${look.frame?' fr':''}"><canvas></canvas><div class="hero-id"><h1>${esc(first(m.name))}</h1><div class="cap">${esc(m.cls)} · ${esc(W.title)}</div><div class="hero-actions"><div class="pill"><img alt="" src="${A('brand','currency')}"><span>${myPts()}</span><small>${myPts()===1?'point':'points'}</small></div><a class="shop-link" href="./wonderly-shop.html?class=${encodeURIComponent(m.cls)}&amp;v=theme2">Rewards Shop</a><button type="button" class="wb-badge-link" id="wbBadgeOpen"><img alt="" src="./wb-badge-menu.svg">Badges</button></div></div></div>
   <div class="panel" style="margin-top:34px"><h2>Today</h2>
    <div class="row"><img alt="" src="${A('icons','attendance')}"><div><div class="t">Attendance</div><span class="tag ${a[1]}">${a[0]}</span></div></div>
    <div class="row"><img alt="" src="${A('icons','homework')}"><div><div class="t">Supplies</div><span class="tag ${s[1]}">${s[0]}</span></div></div></div>
@@ -317,6 +453,7 @@ function showHome(){
     $('.hero').prepend(img);
     import('./photo6a.mjs').then(({attachOwnPhoto})=>{if(S.view==='home'&&img.isConnected)studentPhotoMount=attachOwnPhoto(img,{api:DB.photo,classCode:CLS});}).catch(()=>{});
   }
+  $('#wbBadgeOpen').onclick=showBadges;
   $('#out').onclick=async()=>{disposeStudentPhoto();stopWatch();try{await DB.logout()}catch(e){}showPick()};
 }
 function showGrades(){
@@ -348,27 +485,53 @@ const JUNGLE_CATS=[
 const CLOUD_CATS=CATS.map(c=>c[0]==='base'?c
   :c[0]==='frame'?['frame','Frame',['','01','02','03','04','05','06'],['05','06']]
   :c[0]==='head'?['head','Hat',['','01','02','03'],[]]:c);
+const NINJA_LOCKS={outfit:['03','04','05'],head:['02','03'],face:['01'],back:['01'],hand:['01','02'],frame:['02','03','04'],fx:['01','02']};
+const NINJA_PRICES={outfit:{'03':60,'04':120,'05':200},head:{'02':80,'03':100},face:{'01':100},back:{'01':100},hand:{'01':80,'02':80},frame:{'02':80,'03':150,'04':250},fx:{'01':300,'02':300}};
+const NINJA_CATS=CATS.map(([key,title,options,locked])=>[key,title,options,NINJA_LOCKS[key]??locked]);
+function showPremium(){
+  const uid=DB.uid(),person=S.me,version=authVersion;
+  if(!uid||!person)return;
+  S.view='premium';setNav('char');
+  app.innerHTML='<section id="wbPremium" class="student-premium" aria-label="Premium collection"><button class="premium-control" id="wbPremiumBack" type="button">‹ Regular avatar</button><p role="status">Loading premium costumes…</p></section>';
+  const host=$('#wbPremium'),back=()=>{showChar();$('#wbPremiumOpen')?.focus({preventScroll:true})};
+  $('#wbPremiumBack').onclick=back;
+  const current=()=>version===authVersion&&S.me===person&&DB.uid()===uid&&host.isConnected&&S.view==='premium';
+  import('./wonderly-premium-student.mjs').then(({mountPremium})=>{
+    if(!current())return;
+    premiumMount=mountPremium(host,{cls:person.cls,sid:person.sid,saved:S.prof?.look,getVoucher:()=>premiumVoucher,isCurrent:current,onBack:back,save:async look=>{
+      if(!current())throw new Error('avatar-account-changed');
+      await DB.saveLook(uid,person.cls,person.sid,look);
+      if(current()){S.prof={...S.prof,look};S.draft=null;toast('Premium character saved!');showHome()}
+    }});
+  }).catch(()=>{if(current())host.querySelector('p').textContent='Premium previews could not load. Reload and try again.'});
+}
 function showChar(){
   S.view='char';setNav('char');
-  const CT=CLS==='4A'?JUNGLE_CATS.map(([k,label,opts,locked])=>[k,label,opts,locked.filter(o=>!owned4a.has(k+'-'+o))]):CLS==='4C'?CLOUD_CATS:(W&&W.v2)?CATS.map(c=>c[0]==='base'?['base','Hero',['b01','b02','b03','b04'],[]]:c):CATS;
+  const CT=CLS==='4A'?JUNGLE_CATS.map(([k,label,opts,locked])=>[k,label,opts,locked.filter(o=>!owned4a.has(k+'-'+o))]):CLS==='4C'?CLOUD_CATS:CLS==='4B'?NINJA_CATS:CATS;
   if(!CT[S.tab])S.tab=0;
   if(!S.draft){
-    S.draft=Object.assign({},myLook());
+    const prev=myLook();S.draft=prev?.premium?{base:'b01'}:Object.assign({},prev);
     if(CLS==='4A'){
       for(const [k,,choices,locked] of CT)if(!choices.includes(S.draft[k])||locked.includes(S.draft[k]))delete S.draft[k];
       if(!S.draft.base)S.draft.base='b01';
     }
   }
   const cur=S.draft;const [key,,opts,locked]=CT[S.tab];
-  app.innerHTML=`${((W&&W.v2)||CLS==='4C'||CLS==='6A')?`<div class="pv2"><canvas class="full"></canvas><canvas class="bust${cur.frame?' fr':''}"></canvas></div>`:`<div class="pv${cur.frame?' fr':''}"><canvas></canvas></div>`}
+  app.innerHTML=`<button type="button" id="wbPremiumOpen" class="premium-control premium-jump">Premium Collection</button>
+  ${S.prof?.look?.premium?'<p class="premium-note">Your premium character is active. Save here to switch back to a regular avatar.</p>':''}
+  ${((W&&W.v2)||CLS==='4A'||CLS==='4C'||CLS==='6A')?`<div class="pv2"><canvas class="full" aria-label="Full outfit preview, without frame"></canvas><canvas class="bust${cur.frame?' fr':''}" aria-label="Head and shoulders portrait"></canvas></div>`:`<div class="pv${cur.frame?' fr':''}"><canvas></canvas></div>`}
   <div class="tabs">${CT.map((c,i)=>`<button class="tab${i===S.tab?' on':''}" data-i="${i}">${c[1]}</button>`).join('')}</div>
-  <div class="opts">${opts.map(o=>{const on=(cur[key]||'')===o,lk=locked.includes(o);return `<button class="op${on?' on':''}${lk?' lock':''}" data-o="${o}">${o===''?'<div class="none">None</div>':'<canvas></canvas>'}${lk?`<img class="l" alt="" src="${A('skin','lock')}">`:''}</button>`}).join('')}</div>
+  ${CLS==='4B'&&locked.length?'<p class="ninja-lock-note">Locked items are previews. Purchases are not open for this class yet.</p>':''}
+  <div class="opts">${opts.map(o=>{const on=(cur[key]||'')===o,lk=locked.includes(o);
+    const price=CLS==='4B'&&lk?NINJA_PRICES[key]?.[o]:null;
+    const badge=CLS==='4B'&&lk?`<span class="ninja-lock-label">${price?price+' points':'Locked'}</span>`:'';
+    return `<button class="op${on?' on':''}${lk?' lock':''}" data-o="${o}"${lk?' aria-disabled="true"':''}>${o===''?'<div class="none">None</div>':'<canvas></canvas>'}${lk?`<img class="l" alt="Locked" src="${A('skin','lock')}">`:''}${badge}</button>`;}).join('')}</div>
   <button class="btn" id="save" style="margin-top:14px">Save my character</button>`;
-  if((W&&W.v2)||CLS==='4C'||CLS==='6A'){draw($('.pv2 .full'),cur,400,'full');draw($('.pv2 .bust'),cur,400)}else draw($('.pv canvas'),cur,400);
+  if((W&&W.v2)||CLS==='4A'||CLS==='4C'||CLS==='6A'){draw($('.pv2 .full'),cur,400,'full');draw($('.pv2 .bust'),cur,400)}else draw($('.pv canvas'),cur,400);
   app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.tab=+b.dataset.i;showChar()});
   app.querySelectorAll('.op').forEach(b=>{const o=b.dataset.o,t=Object.assign({},cur);if(o)t[key]=o;else delete t[key];
     const cv=$('canvas',b);if(cv){const small=Object.assign({},t);draw(cv,small,200,['outfit','back','hand','fx'].includes(key)?'full':'bust')}
-    b.onclick=()=>{if(locked.includes(o)){if(CLS==='4A'){if(confirm('This item is locked. Open the Shop?'))location.href='./wonderly-shop.html?class=4A#cosmetics';return}toast(CLS==='4C'?'Reserved reward. Point unlocks aren’t enabled yet.':'Locked. Keep earning points!');return}if(o)cur[key]=o;else delete cur[key];showChar()}});
+    b.onclick=()=>{if(locked.includes(o)){if(CLS==='4A'){if(confirm('This item is locked. Open the Shop?'))location.href='./wonderly-shop.html?class=4A#cosmetics';return}toast(CLS==='4C'||CLS==='4B'?'Locked item preview. Purchases are not open yet.':'Locked. Keep earning points!');return}if(o)cur[key]=o;else delete cur[key];showChar()}});
   if(CLS==='6A'){
     const editor=document.createElement('div');
     while(app.firstChild)editor.appendChild(app.firstChild);
@@ -378,7 +541,14 @@ function showChar(){
       studentPhotoMount=mountStudentPhoto(host,{classCode:CLS,api:DB.photo,onAvatar:()=>{editor.hidden=false},onPhoto:()=>{editor.hidden=true}});
     }).catch(()=>{});
   }
-  $('#save').onclick=async()=>{$('#save').disabled=true;try{await DB.saveLook(DB.uid(),S.me.cls,S.me.sid,cur);S.draft=null;toast('Saved!');showHome()}catch(e){$('#save').disabled=false;toast(e?.code==='permission-denied'?'Saving is unavailable for this account. No approval request was sent.':'Could not confirm the save. Try again.')}};
+  $('#wbPremiumOpen').onclick=showPremium;
+  $('#save').onclick=async()=>{
+    const button=$('#save'),uid=DB.uid(),m=S.me,version=authVersion,look={...cur};
+    if(!uid||!m||!button)return;button.disabled=true;
+    const current=()=>version===authVersion&&S.me===m&&DB.uid()===uid;
+    try{await DB.saveLook(uid,m.cls,m.sid,look);if(current()){S.prof={...S.prof,look};S.draft=null;if(S.view==='char'){toast('Saved!');showHome()}}}
+    catch(e){if(current()&&button.isConnected){button.disabled=false;toast(e?.code==='permission-denied'?'Saving is unavailable for this account. No approval request was sent.':'Could not confirm the save. Try again.')}}
+  };
 }
 function renderReplies(){
   const target=$('#replies');if(S.view!=='mail'||!target)return;
