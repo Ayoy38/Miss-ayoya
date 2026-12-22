@@ -1,0 +1,43 @@
+/* Wonderly 2.0 teacher-only theme; preserve original teacher screens. */
+.login .wb-login-wordmark{display:block;width:min(260px,75%);height:auto;max-height:100px;object-fit:contain;background:#282143;padding:12px;margin:12px auto;border-radius:16px}
+.wbt .wb-hq{background:linear-gradient(145deg,#fff9fc,#e9e4ff 48%,#fef2d8);box-shadow:0 10px 32px #6450a923;border:1px solid #dcd0ef;padding:clamp(12px,3vw,24px);border-radius:24px}
+.wbt .wb-hq-logo{display:block;width:200px;max-width:76%;height:72px;object-fit:contain;padding:7px 11px;background:#261d43;border-radius:20px;margin:0 auto 8px}
+.wbt .wb-hq h2{text-align:center;color:#513279;font-weight:800;font-size:clamp(21px,5vw,30px);margin-bottom:2px}
+.wbt .wb-hq p{text-align:center}
+.wb-world-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
+.wb-world-choice{border:2px solid #fff;background:#fff9;border-radius:16px;padding:8px 4px;min-height:110px;display:grid;place-items:center;gap:3px;font:inherit;color:#4b346c;box-shadow:0 3px 10px #35305713}
+.wb-world-choice img{width:59px;height:59px;object-fit:contain}
+.wb-world-choice.selected{outline:3px solid #9569b6;box-shadow:0 3px 16px #8846c53e;background:#fff}
+.wb-world-choice span{font-size:.86rem;text-align:center}
+.wb-world-choice b{display:block;font-size:1.1rem}
+.wb-hq-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}
+.wb-hq-stats>div{display:grid;text-align:center;gap:4px;align-content:center;min-height:76px;background:#fff;box-shadow:0 2px 10px #650f9120;border:1px solid #e7dcf0;border-radius:15px;color:#6a537b;font-size:.82rem}
+.wb-hq-stats b{font-size:1.7rem;color:#4d297a;line-height:1}
+.wb-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.wb-quick .btn{text-decoration:none;text-align:center;display:grid;place-items:center;min-height:48px;background:#faf4ff;color:#583b77;white-space:normal}
+.wbt .wb-section{border-radius:17px;margin:10px 0;background:#fff;box-shadow:0 3px 10px #8563b00f}
+.wbt .wb-section>summary{padding:16px;background:linear-gradient(90deg,var(--wbt-light),#fbf8ff);font-size:1.03rem}
+.wb-v2-dialog{width:min(94vw,660px);padding:20px;border:1px solid #cfb1ed;border-radius:20px;background:#fff9ff;color:#432951;max-height:87vh;overflow:auto}
+.wb-v2-dialog::backdrop{background:#23153b88}
+.wb-v2-dialog .line{margin:7px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #dbd0e7;padding:7px}
+.wb-gift-row{display:flex;align-items:center;gap:10px;background:#f3eafd;padding:12px;border-radius:14px;margin-bottom:12px}
+.wb-gift-row>img{width:95px;height:128px;object-fit:contain}
+.wb-gift-row>div{display:flex;flex-wrap:wrap;gap:5px}
+.wb-gift-row b{width:100%;font-size:1.05em}
+.wb-pdf-offscreen{position:fixed;left:-10000px;top:0;width:794px;pointer-events:none}
+.wb-login-page{box-sizing:border-box;width:794px;height:1123px;padding:31px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);background:#fff;color:#201a2b;direction:ltr;gap:0}
+.wb-login-card{box-sizing:border-box;border:1.5px dashed #7e7193;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:7px;background:#fff}
+.wb-login-card h3{font:700 23px/1.2 system-ui;margin:16px 0 7px;overflow-wrap:anywhere}.wb-login-card p{font:14px system-ui;margin:7px 0}.wb-login-card strong{font:700 28px/1.3 monospace;letter-spacing:2px}.wb-login-card small{font:12px system-ui;color:#786b78}.wb-login-card img{width:92px;height:92px;object-fit:contain;flex:none}
+@media(max-width:650px){.wb-world-nav,.wb-hq-stats{grid-template-columns:repeat(2,1fr)}.wb-quick{grid-template-columns:repeat(2,1fr)}}
+
+/* Soft illustrated HQ, only while Wonderly is open. */
+body:has(.wbt){background:radial-gradient(ellipse at 15% 10%,#ffe6f5 0,transparent 36%),radial-gradient(ellipse at 86% 12%,#def7ff 0,transparent 35%),radial-gradient(ellipse at 90% 78%,#fff0c7 0,transparent 34%),linear-gradient(145deg,#faf2ff,#f6f8ff 48%,#fff6f9)!important}
+.wb-world-choice{background:linear-gradient(0deg,#221a3bcf,#261a3b11 75%),var(--world-card);background-size:cover;background-position:center;color:#fff;text-shadow:0 2px 4px #211b30;min-height:124px}
+.wb-world-choice.selected{background:linear-gradient(0deg,#221a3be0,#261a3b11 80%),var(--world-card);background-size:cover;background-position:center;color:#fff}
+.wb-world-choice span{background:#241a3a68;border-radius:8px;padding:3px 8px}
+.wb-quick .btn{display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:11px;background:#fff;border:1px solid #e4d6f5;box-shadow:0 5px 12px #53417916;text-align:start}
+.wb-quick .btn img{width:43px;height:43px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 4px #69508025)}
+.wbt .wb-section>summary{color:#56386b}
+@media(max-width:400px){.wb-quick .btn img{width:34px;height:34px}.wb-quick .btn{font-size:.83rem;gap:5px}}
+
+.login .wb-login-wordmark{max-height:120px;min-height:88px;width:min(270px,78%);padding:13px 18px}
+.wbt .wb-hq-logo{width:230px;height:100px;padding:10px 16px}

@@ -1,6 +1,6 @@
-import {BADGES} from './wonderly-badge-catalog.mjs';
+import {ORIGINAL_BADGE_IDS} from './wonderly-badge-catalog.mjs?v=20261222v2';
 export const VOUCHER_ID='collection-complete';
-const badgeIds=Object.freeze(Object.keys(BADGES));
+const badgeIds=ORIGINAL_BADGE_IDS;
 const clsOK=cls=>['4A','4B','4C','6A'].includes(cls);
 const idOK=x=>typeof x==='string'&&x.length>0&&x.length<=160&&!x.includes('/')&&x!=='.'&&x!=='..';
 const err=code=>{throw Object.assign(new Error(code),{code})};

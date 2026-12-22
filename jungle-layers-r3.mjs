@@ -31,10 +31,9 @@ export async function renderJungle(canvas,look,{size=400,full=false}={}){
   if(!full){
     if(frameImage)ctx.drawImage(frameImage,0,0,w,w);
     ctx.save();ctx.beginPath();
-    if(frameImage)ctx.ellipse(w*.5,h*.50,w*.32,h*.34,0,0,Math.PI*2);
-    else ctx.rect(0,0,w,h);
+    ctx.ellipse(w*.5,h*.50,w*.32,h*.34,0,0,Math.PI*2);
     ctx.clip();
-    const scale=w*(frameImage ? .91 : 1.10)/1024, tx=(w-1024*scale)/2, ty=h*(frameImage ? .165 : .025);
+    const scale=w*.91/1024, tx=(w-1024*scale)/2, ty=h*.165;
     for(let i=0;i<images.length;i++){
       const im=images[i]; if(!im||im.naturalWidth!==1024||stack[i].startsWith('fx_'))continue;
       const top=Math.max(0,1536-im.naturalHeight)*scale;

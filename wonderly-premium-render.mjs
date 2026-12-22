@@ -25,8 +25,7 @@ function load(path){
 // The portrait only shows the head and top of the outfit; leave headroom for high crown points.
 export function premiumGeometry({full=false,frame=false,cls,id}={}){
   return full?{height:1536,scene:[0,0,1024,1536],circle:null}:
-    frame?{height:1024,scene:[56,cls==='4C'&&id==='03'?130:170,912,1368],circle:[512,507,400]}:
-          {height:1024,scene:[0,110,1024,1536],circle:[512,512,502]};
+    {height:1024,scene:[56,cls==='4C'&&id==='03'?130:170,912,1368],circle:[512,507,400]};
 }
 
 export function createPremiumRenderer(readCatalog,loadImage=load){
@@ -61,5 +60,5 @@ export function createPremiumRenderer(readCatalog,loadImage=load){
 }
 let catalogPromise;
 export const renderPremium=createPremiumRenderer(async()=>(
-  await (catalogPromise??=import('./wonderly-premium-catalog.mjs'))
+  await (catalogPromise??=import('./wonderly-premium-catalog.mjs?v=20261222v2'))
 ).PREMIUM);

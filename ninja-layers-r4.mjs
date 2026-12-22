@@ -46,11 +46,11 @@ export async function renderNinja(cv,look,{size=400,full=false,gesture=null}={})
  c.save();
  if(!full){
    // Stop at upper chest; crop within the portrait canvas, not through the hair or hat.
-   const [x,y,w,h]=f?[106,82,812,700]:[25,12,974,980];
+   const [x,y,w,h]=[106,82,812,700];
    c.beginPath();c.rect(x*k,y*k,w*k,h*k);c.clip();
  }
  const [x,y,scale]=full?(old?[15,150,.97]:[17,31,.97]):
-   old?(f?[2,75,.99]:[-94,-22,1.18]):f?[-61,70,1.12]:[-100,-12,1.19];
+   old?[2,75,.99]:[-61,70,1.12];
  c.translate(x*k,y*k);c.scale(scale*k,scale*k);
  const draw=(i,x=0,y=0)=>{if(i)c.drawImage(i,x,y)};
  if(!old){draw(m.fx);draw(m.back)}

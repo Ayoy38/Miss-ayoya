@@ -1,0 +1,61 @@
+/* Preserve artwork on the projection while prioritizing glanceable classroom information. */
+#stage{--surface:color-mix(in srgb,var(--c2) 87%,#171b30);--surface-hi:color-mix(in srgb,var(--c1) 82%,#26344c)}
+#bg{opacity:.66}
+#jobs{transition:opacity .15s;border-color:color-mix(in srgb,var(--gold) 35%,transparent)}
+#grid,.card,.card .av{min-height:0}
+.card{border-radius:23px;gap:8px;box-shadow:0 6px 18px #0007,inset 0 0 0 1px #fff1}
+.card .av,.card .av canvas,#grid.c5 .av,#grid.c5 .av canvas{width:98px;height:98px}
+.card .av canvas{object-fit:contain}
+#grid.c5 .card{gap:5px;padding:7px}
+#grid.c5 .av,#grid.c5 .av canvas{width:86px;height:86px}
+#stage.jobs-off #jobs{display:none}
+#stage.jobs-off #grid{left:36px;width:1848px}
+#stage.jobs-off #grid .card .av,#stage.jobs-off #grid .card .av canvas{width:112px;height:112px}
+#stage.jobs-off #grid.c5 .card .av,#stage.jobs-off #grid.c5 .card .av canvas{width:98px;height:98px}
+#grid .name{font-size:30px;overflow-wrap:normal;word-break:normal}
+#grid.c5 .name{font-size:26px}
+#grid .name.name-long{font-size:23px}
+#grid.c5 .name.name-long{font-size:20px}
+#grid .pts,#grid.c5 .pts{min-width:0;flex:1;font-size:34px;line-height:1;padding:6px 9px;gap:5px;background:linear-gradient(145deg,#fff6d9,#e9c97c);border:1px solid #ffebad;border-radius:18px;color:#302238;text-shadow:none;box-shadow:0 3px 6px #0005}
+#grid .pts span{white-space:nowrap;font-variant-numeric:tabular-nums}
+#grid .pts img{width:24px;height:24px}
+#grid.c5 .pts{font-size:27px;padding:6px 5px}
+#grid.c5 .pts img{width:19px;height:19px}
+#grid .pm{gap:4px}
+#grid .pm button{flex:none;width:38px;height:38px}
+#grid.c5 .pm button{width:32px;height:32px}
+#dock{top:960px;height:92px;gap:8px;padding:0 33px}
+#dock .nv{height:78px;flex:1;width:auto;min-width:0;font-size:25px;gap:6px;padding:0 8px;box-shadow:0 3px 10px #0006}
+#dock .nv img{width:32px;height:32px}
+#dock .mode-check{display:none}
+#dock .toolbtn{flex:.76;font-size:23px;min-width:105px}
+#dock .toolbtn:disabled{opacity:.42;cursor:default}
+#dock .toolbtn .symbol{font-size:27px}
+#stage.focus-mode #jobs,#stage.focus-mode #stats,#stage.focus-mode #dock button:not([data-dock="focus"]),#stage.focus-mode .pm button{visibility:hidden}
+#stage.focus-mode #dock button[data-dock="focus"]{position:absolute;right:40px;width:180px}
+#sync{bottom:3px;font-size:15px;padding:4px 10px}
+.recognition-trim{position:absolute;left:0;right:0;bottom:-9px;z-index:2;display:flex;justify-content:center;flex-wrap:nowrap;align-items:center;pointer-events:none}
+.recognition-trim img{width:23px;height:23px;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}
+.recognition-trim .more{font-size:13px;font-weight:900;background:#fce6a9;color:#39283e;border-radius:20px;padding:3px}
+.card.honored{border-color:#ffe5a1;box-shadow:0 0 8px #ffdda777,inset 0 0 0 1px #ffdda766,0 4px 16px #0007}
+.card.honored .av{filter:drop-shadow(0 0 8px #fff5ad88)}
+.toolpop{position:relative;width:1510px;max-height:920px;overflow:auto;background:linear-gradient(135deg,#fff8e4,#f2e6d8);color:#302544;border:7px solid var(--gold);border-radius:36px;padding:34px 50px;box-shadow:0 16px 70px #000b}
+.toolpop h2{font:700 52px/1.1 var(--ff-serif);margin:0 0 25px;text-align:center;color:var(--hd)}
+.toolpop p{font-size:28px;margin:14px 0}
+.toolpop input,.toolpop select{font:900 30px var(--ff);padding:12px;border:2px solid #c6a46c;border-radius:14px;background:#fff;color:#302544}
+.toolpop .close{position:absolute;right:24px;top:22px;color:#4a3157;border:1px solid #c6a46c;background:white;border-radius:12px;padding:9px 17px;font-size:26px;cursor:pointer}
+.toolpop button:not(.close){font:900 28px var(--ff);color:white;background:#62448e;border:0;border-radius:16px;padding:14px 23px;cursor:pointer;margin:6px;box-shadow:0 4px 0 #463364}
+.toolpop button:not(.close):disabled{opacity:.5;cursor:default}
+.toolpop .toolcenter{text-align:center}
+.toolpop .timer-value{font:900 165px/1.15 var(--ff);font-variant-numeric:tabular-nums;color:#412564}
+.toolpop .groupgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:15px;margin-top:20px}
+.groupbox{background:#fff;border:4px solid var(--groupcolor);padding:18px;border-radius:18px;text-align:center}
+.groupbox .group-title{font-size:32px;color:var(--groupcolor);font-weight:900}
+.groupbox .groupscore{font-size:58px;font-weight:900}
+.groupbox .members{font-size:24px;line-height:1.4;min-height:55px;overflow-wrap:anywhere}
+.toolpop .celebration-avatar{display:block;width:300px;height:300px;margin:12px auto}
+.toolpop .celebration-badge{display:block;width:135px;height:135px;object-fit:contain;margin:auto}
+.toolpop .recognition-student{font:700 65px var(--ff-serif);text-align:center}
+.toolpop .recognition-title{font:800 40px var(--ff);text-align:center;color:var(--hd)}
+.toolpop .confetti{font-size:60px;text-align:center;letter-spacing:15px}
+.timer-chip{position:absolute;right:58px;top:136px;z-index:4;background:#fff2cf;border:2px solid var(--gold);border-radius:12px;color:#302544;padding:3px 14px;font-weight:900;font-size:29px;cursor:pointer}

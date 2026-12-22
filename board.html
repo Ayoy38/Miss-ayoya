@@ -183,6 +183,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:5px;box-shadow:0 0 0 
 #board-viewport{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
 @media (prefers-reduced-motion:reduce){.card,.nv{transition:none}}
 </style>
+<link rel="stylesheet" href="./wonderly-board-v2.css?v=20261222v2">
+<script src="./wonderly-names-v2.js?v=20261222v2"></script>
 </head>
 <body>
 <div id="board-viewport"><div id="stage">
@@ -196,6 +198,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:5px;box-shadow:0 0 0 
   <aside id="jobs" class="p9note"><h2>Weekly Jobs</h2><ul id="jobList"></ul></aside>
   <main id="grid"></main>
   <nav id="dock" aria-label="Classroom controls"></nav>
+  <button id="timer-chip" class="timer-chip" hidden>◷ 02:00</button>
   <div id="sync" class="ok">Saved</div>
   <div id="empty" hidden></div>
   <div id="err" hidden></div>
@@ -211,6 +214,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:5px;box-shadow:0 0 0 
 </div>
 </div>
 <link rel="stylesheet" href="./photo6a.css">
+<script src="./wonderly-board-tools.js?v=20261222v2"></script>
 <script>
 'use strict';
 /* Wonderly board. Talks to Firebase through one small adapter (DB) so the rest is plain logic. */
@@ -245,24 +249,7 @@ const W=WORLDS[CLS]||WORLDS['4B'];
  document.querySelectorAll('img[src^="wb-ninja-"]').forEach(i=>i.setAttribute('src',i.getAttribute('src').replace('wb-ninja-',pf)));
  const r=document.documentElement.style;r.setProperty('--c1',W.c1);r.setProperty('--c2',W.c2);r.setProperty('--gold',W.gold);r.setProperty('--ink',W.ink);r.setProperty('--hd',W.hd)})();
 /* Projected board only: use the shortest distinct name within the class. */
-function shortName(s,all){
- const words=n=>String(n||'').trim().split(/\s+/u).filter(Boolean);
- const key=x=>x.normalize('NFKC').toLowerCase().replace(/[\u0640\u064B-\u065F\u0670]/gu,'');
- const p=words(s.name),f=p[0];if(!f)return '—';
- const group=(all||[]).filter(x=>key(words(x.name)[0]||'')===key(f));
- const others=group.filter(x=>x.id!==s.id).map(x=>words(x.name).slice(1));
- if(!others.length)return f;
- for(const part of p.slice(1).reverse()){
-   if(!others.some(q=>q.some(x=>key(x)===key(part))))return f+' '+part;
- }
- const tail=p.slice(1);
- for(let n=2;n<=tail.length;n++){
-   const last=tail.slice(-n),k=last.map(key).join(' ');
-   if(!others.some(q=>q.slice(-n).map(key).join(' ')===k))return f+' '+last.join(' ');
- }
- const i=group.findIndex(x=>x.id===s.id);
- return f+(tail.length?' '+tail.at(-1):'')+' '+(i>=0?i+1:1);
-}
+function shortName(s,all){return WonderlyNames.short(s,all)}
 let DB=null,S={cls:null,day:null,mode:'points',pending:0,online:true,last:null,booted:false};
 
 /* ---------- stage scaling ---------- */
@@ -284,9 +271,20 @@ async function realDB(){
     watchClass:(cb,er)=>FS.onSnapshot(R('classes',CLS),s=>cb(s.exists()?s.data():null,s.metadata.hasPendingWrites),er),
     watchDay:(date,cb,er)=>FS.onSnapshot(R('days',CLS+'_'+date),s=>cb(s.exists()?s.data():null),er),
     async addPoints(sid,v,why,kind,undoOf){
-      const b=FS.writeBatch(db),at0=Date.now(),ev=FS.doc(FS.collection(db,'wonderly',TUID,'events'),sid+'_'+String(1e14-at0).padStart(15,'0')+'_'+Math.random().toString(36).slice(2,5));
+      const b=FS.writeBatch(db),at0=Date.now(),events=FS.collection(db,'wonderly',TUID,'events'),ev=undoOf?FS.doc(events,'undo_'+undoOf):FS.doc(events);
       const d={cls:CLS,sid,kind,v,why,by:auth.currentUser.uid,at:at0};if(undoOf)d.undoOf=undoOf;
-      b.set(ev,d);b.update(R('classes',CLS),{['pts.'+sid]:FS.increment(v),updatedAt:Date.now()});return b.commit();
+      b.set(ev,d);b.update(R('classes',CLS),{['pts.'+sid]:FS.increment(v),updatedAt:Date.now()});await b.commit();return {id:ev.id,sid,v,why,kind,at:at0};
+    },
+    watchGroupRules:(cb,er)=>FS.onSnapshot(R('groupRules',CLS),s=>cb(s.exists()?s.data():{}),er),
+    async loadPriorBadges(sids){
+      const result=await Promise.all(sids.map(async sid=>{try{const snap=await FS.getDocsFromServer(FS.collection(db,'wonderly',TUID,'badgeAwards',CLS,'students',sid,'items'));return snap.docs.map(d=>({id:'prior_'+sid+'_'+d.id,sid,badgeId:d.id,kind:'badge',title:d.id.replace(/-/g,' '),at:d.data().at}))}catch{return []}}));return result.flat();
+    },
+    watchRecognitions:(cb,er)=>FS.onSnapshot(FS.collection(db,'wonderly',TUID,'classCelebrations',CLS,'items'),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),er),
+    async awardGroups(ids,v){
+      const b=FS.writeBatch(db),at=Date.now(),out=[],patch={updatedAt:at};for(const sid of ids){
+        const ev=FS.doc(FS.collection(db,'wonderly',TUID,'events'));
+        const data={cls:CLS,sid,v,kind:'pts',why:'Winning team reward',by:auth.currentUser.uid,at};b.set(ev,data);patch['pts.'+sid]=FS.increment(v);out.push({...data,id:ev.id});
+      }b.update(R('classes',CLS),patch);await b.commit();return out;
     },
     setDay:(date,patch)=>FS.setDoc(R('days',CLS+'_'+date),Object.assign({cls:CLS,date,at:Date.now()},patch),{merge:true}),
     setJobs:(o)=>FS.updateDoc(R('classes',CLS),Object.assign({updatedAt:Date.now()},o)),
@@ -311,7 +309,7 @@ async function drawAvatar(cv,look,gesture){
   const current=()=>avatarRenderVersions.get(cv)===ticket;
   if(look&&typeof look.premium==='string'){
     try{
-      const premium=await import('./wonderly-premium-render.mjs');
+      const premium=await import('./wonderly-premium-render.mjs?v=20261222v2');
       if(!current())return;
       if(premium.isPremiumLook(look)&&await premium.renderPremium(cv,CLS,look,{size:400,isCurrent:current}))return;
     }catch(e){console.warn('Premium avatar unavailable',e?.message||'error');}
@@ -319,20 +317,20 @@ async function drawAvatar(cv,look,gesture){
     look={};
   }
   if(CLS==='4B'){
-    try{const n=await import('./ninja-layers-r4.mjs');if(CLS==='4B')await n.renderNinja(cv,look,{size:400,gesture});return}
+    try{const n=await import('./ninja-layers-r4.mjs?v=20261222v2');if(CLS==='4B')await n.renderNinja(cv,look,{size:400,gesture});return}
     catch(e){console.warn('4B avatar renderer unavailable',e?.message||'error')}
   }
   if(CLS==='6A'){
-    try{const m=await import('./wonder-layers-r4.mjs');if(CLS==='6A')await m.renderWonder(cv,look,{size:400});return}
+    try{const m=await import('./wonder-layers-r4.mjs?v=20261222v2');if(CLS==='6A')await m.renderWonder(cv,look,{size:400});return}
     catch(e){console.warn('6A avatar renderer unavailable',e?.message||'error')}
   }
   if(CLS==='4C'){
-    try{const c=await import('./cloud-layers-r3.mjs');if(CLS==='4C')await c.renderCloud(cv,look,{size:400})}
+    try{const c=await import('./cloud-layers-r3.mjs?v=20261222v2');if(CLS==='4C')await c.renderCloud(cv,look,{size:400})}
     catch(e){console.warn('4C avatar renderer unavailable',e?.message||'error')}
     return;
   }
   if(CLS==='4A'){
-    try{const j=await import('./jungle-layers-r3.mjs');if(CLS==='4A')await j.renderJungle(cv,look,{size:400})}
+    try{const j=await import('./jungle-layers-r3.mjs?v=20261222v2');if(CLS==='4A')await j.renderJungle(cv,look,{size:400})}
     catch(e){console.warn('4A avatar renderer unavailable',e?.name||'error')}
     return;
   }
@@ -354,7 +352,7 @@ const stuById=id=>students().find(s=>s.id===id);
 const att=sid=>CA[(S.day&&S.day.r&&S.day.r[sid])]||'present';
 const sup=sid=>(S.day&&S.day.s&&S.day.s[sid])||'none';
 const autoOf=(a,s)=>a==='absent'?0:SUPR[s];
-const pts=sid=>((S.cls&&S.cls.pts)||{})[sid]||0;
+const pts=sid=>Math.round((Number(((S.cls&&S.cls.pts)||{})[sid])||0)*100)/100;
 
 /* ---------- weekly jobs ---------- */
 function weekKey(d){d=new Date(d);const day=d.getDay();d.setDate(d.getDate()+(day>=5?7-day:-day));return ymd(d)}
@@ -381,7 +379,7 @@ function ensureJobs(){
 /* ---------- render ---------- */
 const canv={};
 function renderStats(){
-  const st=students(),p=st.filter(s=>att(s.id)!=='absent').length,sp=st.filter(s=>att(s.id)!=='absent'&&sup(s.id)==='brought').length,tot=st.reduce((a,s)=>a+pts(s.id),0);
+  const st=students(),p=st.filter(s=>att(s.id)!=='absent').length,sp=st.filter(s=>att(s.id)!=='absent'&&sup(s.id)==='brought').length,tot=Math.round(st.reduce((a,s)=>a+pts(s.id),0)*100)/100;
   $('#stats').innerHTML=`<div class="stat"><div><small>Present</small><b>${p}/${st.length}</b></div></div><div class="stat"><div><small>Supplies</small><b>${sp}/${st.length}</b></div></div><div class="stat"><div><small>Points</small><b>${tot}</b></div></div>`;
 }
 function renderJobs(){
@@ -396,8 +394,9 @@ function renderJobs(){
 }
 function cardHTML(s,i){
   const a=att(s.id),u=sup(s.id);
+  const name=shortName(s,students());
   return `<div class="av${s.look&&s.look.frame?' hasFrame':''}"><canvas></canvas><div class="badge att att-${a}" title="${ATT_T[a]}">${ATT_G[a]}</div><div class="badge sup sup-${u}" title="${SUP_T[u]}">${SUP_G[u]}</div></div>
-  <div class="info"><div class="name">${esc(shortName(s,students()))}</div><div class="pm"><button class="minus" aria-label="minus"></button><div class="pts"><img alt="" src="${asset('brand','currency')}"><span>${pts(s.id)}</span></div><button class="plus" aria-label="plus"></button></div></div>`;
+  <div class="info"><div class="name${name.length>15?' name-long':''}">${esc(name)}</div><div class="pm"><button class="minus" aria-label="minus"></button><div class="pts"><img alt="" src="${asset('brand','currency')}"><span>${pts(s.id)}</span></div><button class="plus" aria-label="plus"></button></div></div>`;
 }
 const boardPhotos=new Map();
 function closeBoardPhotos(){for(const v of boardPhotos.values())v.mount?.dispose();boardPhotos.clear();}
@@ -423,13 +422,14 @@ function renderGrid(){
     $('.plus',c).addEventListener('click',()=>addPts(s.id,1,'Quick +1',c));
     g.appendChild(c);
   });
+  refreshRecognitionTrim();
 }
 function refresh(){
   const st=students(),sig=JSON.stringify(st.map(s=>[s.id,s.name,s.look]));
   if(sig!==S.sig){S.sig=sig;renderGrid()}
   else st.forEach(s=>{const c=$(`.card[data-sid="${s.id}"]`);if(!c)return;if(c.dataset.k!==att(s.id)+'|'+sup(s.id))refreshCard(s.id);const sp=$('.pts span',c);if(sp&&sp.textContent!=pts(s.id))sp.textContent=pts(s.id)});
   const js=JSON.stringify([(S.cls||{}).jobs,sig]);if(js!==S.jsig){S.jsig=js;renderJobs()}
-  renderStats();if(!S.dockDone){S.dockDone=true;renderDock()}
+  renderStats();if(!S.dockDone){S.dockDone=true;renderDock()}refreshRecognitionTrim();showNextCelebration()
 }
 function renderDock(){
   const d=$('#dock'),focused=d.contains(document.activeElement)?document.activeElement.dataset.dock:null;d.innerHTML='';
@@ -438,8 +438,7 @@ function renderDock(){
     b.type='button';b.dataset.dock=m;b.setAttribute('aria-pressed',String(active));
     b.onclick=()=>{S.mode=m;if(m==='attendance')startAttendance();renderDock()};d.appendChild(b);
   });
-  if(S.last){const u=el('button','rst rst2','Undo '+(S.last.v>0?'+':'')+S.last.v);u.type='button';u.dataset.dock='undo';u.onclick=undo;d.appendChild(u)}
-  const l=el('button','rst','Lock');l.type='button';l.dataset.dock='lock';l.onclick=()=>DB&&DB.logout();d.appendChild(l);
+  v2Dock(d);
   if(focused)(d.querySelector(`[data-dock="${focused}"]`)||d.querySelector('.nv.on'))?.focus({preventScroll:true});
 }
 function setSync(){const t=$('#sync');t.textContent=!S.online?'Offline: saving when the internet is back':S.pending?'Saving...':'Saved';t.className=!S.online?'bad':S.pending?'':'ok'}
@@ -455,11 +454,11 @@ function cheer(sid){const s=stuById(sid);if(!s||!canv[sid])return;drawAvatar(can
 function localPts(sid,v){S.cls.pts=Object.assign({},S.cls.pts);S.cls.pts[sid]=(S.cls.pts[sid]||0)+v;const c=$(`.card[data-sid="${sid}"] .pts span`);if(c)c.textContent=S.cls.pts[sid];renderStats()}
 function addPts(sid,v,why,card,kind,undoOf){
   if(!DB||(att(sid)==='absent'&&kind!=='auto'&&kind!=='undo'))return;
-  localPts(sid,v);if(card){floatNum(card,v);if(v>0)cheer(sid)}
-  if(!kind){S.last={sid,v,why};renderDock()}
-  track(DB.addPoints(sid,v,why,kind||'pts',undoOf));
+  if(card){floatNum(card,v);if(v>0)cheer(sid)}
+  const date=todayS(),pending=DB.addPoints(sid,v,why,kind||'pts',undoOf);
+  if(!kind)pending.then(event=>{if(todayS()===date)v2RememberEvent(event)},()=>{});
+  return track(pending);
 }
-function undo(){const l=S.last;if(!l)return;S.last=null;renderDock();const c=$(`.card[data-sid="${l.sid}"]`);addPts(l.sid,-l.v,'Undo: '+l.why,c,'undo')}
 function setDayField(sid,f,val,codeOrName){
   S.day=S.day||{cls:CLS,date:todayS(),r:{},s:{}};
   S.day[f]=Object.assign({},S.day[f]);S.day[f][sid]=val;
@@ -485,7 +484,7 @@ function tap(sid,card){
 function refreshCard(sid){
   const s=stuById(sid),c=$(`.card[data-sid="${sid}"]`);if(!s||!c)return;
   c.className='card'+(att(sid)==='absent'?' absent':'');c.dataset.k=att(sid)+'|'+sup(sid);c.innerHTML=cardHTML(s);
-  const cv=$('canvas',c);canv[sid]=cv;drawAvatar(cv,s.look);boardPhoto(c,sid);
+  const cv=$('canvas',c);canv[sid]=cv;drawAvatar(cv,s.look);boardPhoto(c,sid);refreshRecognitionTrim();
   $('.minus',c).addEventListener('click',()=>addPts(sid,-1,'Quick -1',c));$('.plus',c).addEventListener('click',()=>addPts(sid,1,'Quick +1',c));
 }
 function startAttendance(){
@@ -493,7 +492,7 @@ function startAttendance(){
   const r={};students().forEach(s=>r[s.id]='p');S.day=Object.assign({cls:CLS,date:todayS(),s:{}},S.day,{r});
   track(DB.setDay(todayS(),{r}));
 }
-function modal(html,cls){const L=$('#popLayer');L.hidden=false;L.innerHTML='';const p=el('div','pop '+(cls||''),html+'<div class="close">Close</div>');L.appendChild(p);const close=()=>{L.hidden=true;L.innerHTML=''};$('.close',p).onclick=close;L.onclick=e=>{if(e.target===L)close()};return {p,close}}
+function modal(html,cls){const L=$('#popLayer');L.hidden=false;L.innerHTML='';const p=el('div','pop '+(cls||''),html+'<div class="close">Close</div>');L.appendChild(p);const close=()=>{L.hidden=true;L.innerHTML='';setTimeout(showNextCelebration,100)};$('.close',p).onclick=close;L.onclick=e=>{if(e.target===L)close()};return {p,close}}
 function openPop(sid){
   const s=stuById(sid);if(!s||att(sid)==='absent')return;
   const col=(t,c,a)=>`<div class="${c}"><h3>${t}</h3><div class="list">${a.map(([n,v])=>`<div class="bt ${c}" data-v="${v}" data-w="${esc(n)}"><span>${esc(n)}</span><b>${v>0?'+':''}${v}</b></div>`).join('')}</div></div>`;
@@ -521,17 +520,21 @@ async function doLogin(){
   }
 }
 function startData(){
-  let unC,unD;
+  let unC,unD,badgeSig='',active=true;
   const err=tag=>e=>{console.warn(e);$('#err').textContent='Could not reach the '+tag+' data ('+((e&&(e.code||e.message))||'error')+'). Check the internet and ask for the Firebase rules.';$('#err').hidden=false};
   unC=DB.watchClass((c,pend)=>{
     $('#err').hidden=true;S.cls=c;
     if(!c){closeBoardPhotos();$('#empty').hidden=false;$('#empty').textContent='No students on the board yet. In the teacher app open Wonderly and press "Update students on board".';return}
     $('#empty').hidden=true;ensureJobs();S.booted=true;
-    refresh();
+    refresh();const sids=(c.students||[]).map(x=>x.id),bs=sids.join('|');
+    if(bs!==badgeSig&&DB.loadPriorBadges){badgeSig=bs;DB.loadPriorBadges(sids).then(items=>{if(active&&badgeSig===bs){v2State.oldRecognitions=items;refreshRecognitionTrim()}}).catch(()=>{})}
   },err('class'));
   unD=DB.watchDay(todayS(),d=>{S.day=d;if(S.cls)refresh()},err('day'));
   let unP=null;try{unP=DB.watchProfiles&&DB.watchProfiles(m=>{S.prof=m;if(S.cls)refresh()})}catch(e){}
-  return ()=>{closeBoardPhotos();unC&&unC();unD&&unD();unP&&unP()};
+  let unG=null,unR=null;
+  try{unG=DB.watchGroupRules?.(r=>{v2State.rules=r},e=>{v2State.rules=null});unR=DB.watchRecognitions?.(v2ReceiveRecognition,()=>{})}catch(e){}
+  return ()=>{active=false;closeBoardPhotos();unC&&unC();unD&&unD();unP&&unP();unG&&unG();unR&&unR();v2State.recognitions=[];};
+
 }
 async function boot(){
   $('#title').textContent=W.title;
@@ -541,14 +544,14 @@ async function boot(){
   DB.onAuth(u=>{
     if(stop){stop();stop=null}
     if(u&&u.email&&u.email!=='wb-'+CLS.toLowerCase()+'-'+VER+'@wonderly.app'){DB.logout();return}
-    if(u){$('#lock').hidden=true;stop=startData()}else showLock('');
+    if(u){$('#lock').hidden=true;v2Init();stop=startData()}else showLock('');
   });
   addEventListener('online',()=>{S.online=true;setSync()});addEventListener('offline',()=>{S.online=false;setSync()});
 }
 $('#pinGo').onclick=doLogin;$('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
-boot();
-
 </script>
+<script src="./wonderly-board-v2.js?v=20261222v2"></script>
+<script>document.getElementById('timer-chip').onclick=openTimer;boot();</script>
 </body>
 </html>

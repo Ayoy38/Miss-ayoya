@@ -1,5 +1,5 @@
-import {BADGES} from './wonderly-badge-catalog.mjs';
-import {voucherStatus} from './wonderly-voucher.mjs';
+import {BADGES,ORIGINAL_BADGE_IDS} from './wonderly-badge-catalog.mjs?v=20261222v2';
+import {voucherStatus} from './wonderly-voucher.mjs?v=20261222v2';
 const ids=Object.keys(BADGES);
 const node=(tag,txt,klass)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(klass)e.className=klass;return e};
 export function verifiedBadges(documents,cls,sid){
@@ -13,18 +13,21 @@ export function createBadgeStudent({scope,cls,sid,notify}){
  let settings={sound:false,seen:[]};
  try{const s=JSON.parse(localStorage.getItem(key)||'{}');settings={sound:s.sound===true,seen:Array.isArray(s.seen)?s.seen.filter(x=>ids.includes(x)):[]}}catch{}
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(settings))}catch{}};
- let found=new Set(),status='loading',audio,root,list,summary,voucherPanel,voucherState='loading',pending=[],disposed=false;
+ let found=new Set(),status='loading',audio,root,list,summary,voucherPanel,voucherState='loading',pending=[],disposed=false,pendingChime=false;
  const activateAudio=()=>{
   if(!settings.sound||disposed)return;
   try{
    const AC=globalThis.AudioContext||globalThis.webkitAudioContext;
    if(!AC)return;
    audio??=new AC();
-   if(audio.state!=='running')audio.resume()?.catch(()=>{});
+   if(audio.state!=='running')audio.resume()?.then(()=>{if(pendingChime){pendingChime=false;chime()}}).catch(()=>{});
+   else if(pendingChime){pendingChime=false;chime()}
   }catch{}
  };
  function chime(){
-  if(!settings.sound||audio?.state!=='running'||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+  if(!settings.sound||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+  if(audio?.state!=='running'){pendingChime=true;return;}
+  pendingChime=false;
   try{
    const begin=audio.currentTime;
    [523.25,659.25,783.99].forEach((freq,i)=>{
@@ -34,6 +37,9 @@ export function createBadgeStudent({scope,cls,sid,notify}){
    });
   }catch{}
  }
+ const onUserGesture=()=>activateAudio();
+ globalThis.document?.addEventListener('pointerdown',onUserGesture,true);
+ globalThis.document?.addEventListener('keydown',onUserGesture,true);
  function celebrate(){
   if(!pending.length||disposed)return;
   const batch=pending.filter(id=>found.has(id)&&!settings.seen.includes(id));pending=[];
@@ -51,8 +57,8 @@ export function createBadgeStudent({scope,cls,sid,notify}){
   else if(voucherState==='loading')msg='Checking your voucher…';
   else if(voucherState==='unavailable')msg='Could not confirm your voucher right now.';
   else if(status!=='ready')msg='Collect all 10 badges to become eligible for a school voucher.';
-  else if(found.size===10)msg='Eligible! You collected all 10 badges. Your teacher can issue your voucher.';
-  else msg='Collect all 10 badges to unlock eligibility. '+found.size+' of 10 earned.';
+  else if(ORIGINAL_BADGE_IDS.every(id=>found.has(id)))msg='Eligible! You collected all 10 badges. Your teacher can issue your voucher.';
+  else msg='Collect all 10 badges to unlock eligibility. '+ORIGINAL_BADGE_IDS.filter(id=>found.has(id)).length+' of 10 earned.';
   const info=node('p',msg);info.setAttribute('role','status');
   const art=node('img');art.alt='';art.width=112;art.height=76;art.hidden=true;
   art.onload=()=>{art.hidden=false};art.src='./wb-reward-voucher.png';
@@ -83,7 +89,7 @@ export function createBadgeStudent({scope,cls,sid,notify}){
    found=verifiedBadges(documents,cls,sid);status='ready';
    const fresh=[...found].filter(id=>!settings.seen.includes(id));
    pending=fresh;draw();
-   if(root?.isConnected||(!initial&&fresh.some(id=>!previous.has(id))))celebrate();
+   if(fresh.length)celebrate();
   },
   voucher(data){voucherState=voucherStatus(data,cls,sid);drawVoucher()},
   voucherUnavailable(){voucherState='unavailable';drawVoucher()},
@@ -102,13 +108,13 @@ export function createBadgeStudent({scope,cls,sid,notify}){
    const head=node('header',null,'wb-badge-head'),back=node('button','‹ Back to Home','wb-badge-control'),sound=node('button',null,'wb-badge-control'),eyebrow=node('p',title,'wb-badge-eyebrow'),heading=node('h1','My Badges');
    back.type='button';sound.type='button';heading.tabIndex=-1;heading.id='wbBadgeHeading';root.setAttribute('aria-labelledby',heading.id);const paint=()=>{sound.textContent='Sound: '+(settings.sound?'On':'Off');sound.setAttribute('aria-pressed',String(settings.sound))};paint();
    back.onclick=onBack;
-   sound.onclick=()=>{settings.sound=!settings.sound;save();paint();if(settings.sound)activateAudio();else{const a=audio;audio=null;a?.close()?.catch(()=>{})}};
+   sound.onclick=()=>{settings.sound=!settings.sound;save();paint();if(settings.sound)activateAudio();else{pendingChime=false;const a=audio;audio=null;a?.close()?.catch(()=>{})}};
    summary=node('p',null,'wb-badge-summary');summary.setAttribute('role','status');
    list=node('ul',null,'wb-badge-grid'); list.setAttribute('aria-label','Badge collection');
    head.append(back,sound,eyebrow,heading,summary);
    voucherPanel=node('section',null,'wb-badge-voucher');voucherPanel.setAttribute('aria-label','School voucher');
    root.replaceChildren(head,voucherPanel,list);activateAudio();draw();heading.focus({preventScroll:true});celebrate();
   },
-  dispose(){disposed=true;pending=[];found.clear();audio?.close()?.catch(()=>{});audio=null;root=null}
+  dispose(){disposed=true;globalThis.document?.removeEventListener('pointerdown',onUserGesture,true);globalThis.document?.removeEventListener('keydown',onUserGesture,true);pending=[];pendingChime=false;found.clear();audio?.close()?.catch(()=>{});audio=null;root=null}
  };
 }

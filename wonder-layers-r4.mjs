@@ -58,8 +58,8 @@ export function wonderScene(l={}, {full=false}={}){
  const height=full?1536:1024;
  const box=frame?[0,0,1024,1024]:null;
  // Portrait crops through upper chest; separate full-length studio canvas never gets a frame.
- const crop=full?null:frame?[105,115,814,755]:[32,24,960,976];
- const scene=full?[26,38,972,1458]:frame?[25,153,974,1461]:[-80,26,1184,1776];
+ const crop=full?null:[105,115,814,755];
+ const scene=full?[26,38,972,1458]:[25,153,974,1461];
  return {frame,base,equipped,layers:Object.values(equipped).filter(Boolean),box,crop,height,scene};
 }
 export async function renderWonder(cv,look,{size=400,full=false}={}){

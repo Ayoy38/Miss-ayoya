@@ -203,6 +203,8 @@ h1{font-size:var(--title)}
 .premium-status:empty{display:none}
 @media(min-width:650px){.premium-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
+<link rel="stylesheet" href="./wonderly-student-v2.css?v=20261222v2">
+<script src="./wonderly-names-v2.js?v=20261222v2"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -251,24 +253,24 @@ const ch=n=>A('char',n);
 async function draw(cv,look,size,mode){
   if(['01','02','03','04'].includes(look?.premium)){
     const cls=CLS;
-    try{const m=await import('./wonderly-premium-render.mjs');if(CLS!==cls||!cv?.isConnected)return;const drawn=await m.renderPremium(cv,cls,{premium:look.premium,frame:look.frame===true,crown:look.crown===true},{size:size||400,full:mode==='full',isCurrent:()=>CLS===cls&&cv.isConnected});if(drawn)return;look={base:'b01'}}
+    try{const m=await import('./wonderly-premium-render.mjs?v=20261222v2');if(CLS!==cls||!cv?.isConnected)return;const drawn=await m.renderPremium(cv,cls,{premium:look.premium,frame:look.frame===true,crown:look.crown===true},{size:size||400,full:mode==='full',isCurrent:()=>CLS===cls&&cv.isConnected});if(drawn)return;look={base:'b01'}}
     catch{look={base:'b01'}}
   }
   if(CLS==='4B'){
-    try{const n=await import('./ninja-layers-r4.mjs');if(CLS==='4B')await n.renderNinja(cv,look,{size:size||400,full:mode==='full'});return}
+    try{const n=await import('./ninja-layers-r4.mjs?v=20261222v2');if(CLS==='4B')await n.renderNinja(cv,look,{size:size||400,full:mode==='full'});return}
     catch(e){console.warn('4B avatar renderer unavailable',e?.message||'error')}
   }
   if(CLS==='6A'){
-    try{const m=await import('./wonder-layers-r4.mjs');if(CLS==='6A')await m.renderWonder(cv,look,{size:size||400,full:mode==='full'});return}
+    try{const m=await import('./wonder-layers-r4.mjs?v=20261222v2');if(CLS==='6A')await m.renderWonder(cv,look,{size:size||400,full:mode==='full'});return}
     catch(e){console.warn('6A avatar renderer unavailable',e?.message||'error')}
   }
   if(CLS==='4C'){
-    try{const c=await import('./cloud-layers-r3.mjs');if(CLS==='4C')await c.renderCloud(cv,look,{size:size||400,full:mode==='full'})}
+    try{const c=await import('./cloud-layers-r3.mjs?v=20261222v2');if(CLS==='4C')await c.renderCloud(cv,look,{size:size||400,full:mode==='full'})}
     catch(e){console.warn('4C avatar renderer unavailable',e?.message||'error')}
     return;
   }
   if(CLS==='4A'){
-    try{const j=await import('./jungle-layers-r3.mjs');if(CLS==='4A')await j.renderJungle(cv,look,{size:size||400,full:mode==='full'})}
+    try{const j=await import('./jungle-layers-r3.mjs?v=20261222v2');if(CLS==='4A')await j.renderJungle(cv,look,{size:size||400,full:mode==='full'})}
     catch(e){console.warn('4A avatar renderer unavailable',e?.name||'error')}
     return;
   }
@@ -293,7 +295,9 @@ async function realDB(){
   const app=Ap.initializeApp(CFG,'portal'),auth=AU.getAuth(app),db=FS.getFirestore(app,DBID);
   const R=(...p)=>FS.doc(db,'wonderly',TUID,...p);
   const pm=await import('./photo6a-firebase.mjs').catch(()=>null);
+  const v2m=await import('./wonderly-student-v2.mjs?v=20261222v2');
   return {
+    v2:v2m.createStudentV2Adapter({FS,db,auth,teacherUid:TUID}),v2m,
     photo:pm?.createPhotoAdapter({FS,db,auth,teacherUid:TUID}),
     onAuth:cb=>AU.onAuthStateChanged(auth,cb),
     roster:async c=>{const s=await FS.getDoc(R('roster',c));return s.exists()?s.data():null},
@@ -330,7 +334,7 @@ function disposeStudentPhoto(){studentPhotoMount?.dispose();studentPhotoMount=nu
 function hideNav(){nav.hidden=true;disposeStudentPhoto()}
 function showPick(){
   applyWorld('');S.view='pick';hideNav();
-  app.innerHTML=`<img class="logo" alt="Wonderly" src="wb-wordmark.png"><div class="sub">Choose your class</div><div class="worlds">${Object.keys(WORLDS).map(c=>`<button class="wc" data-c="${c}" style="background-image:url(wb-${WORLDS[c].pre}-bg-card.webp)"><span>${c}<small>${WORLDS[c].title}</small></span></button>`).join('')}</div>`;
+  app.innerHTML=`<img class="logo" alt="Wonderly" src="wb-wordmark-cropped.png"><div class="sub">Choose your class</div><div class="worlds">${Object.keys(WORLDS).map(c=>`<button class="wc" data-c="${c}" style="background-image:url(wb-${WORLDS[c].pre}-bg-card.webp)"><span>${c}<small>${WORLDS[c].title}</small></span></button>`).join('')}</div>`;
   app.querySelectorAll('.wc').forEach(b=>b.onclick=()=>showNames(b.dataset.c));
 }
 async function showNames(c){
@@ -360,6 +364,34 @@ function showPin(c,sid,v,name){
   $('#go').onclick=go;$('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')go()});setTimeout(()=>$('#pin').focus(),50);
 }
 let owned4a=new Set();
+let V2={classNotices:[],ownNotices:[],badges:[],gifts:new Set(),catalog:null,wallet:null,permission:null};
+let hallView=false;
+const personalKey=()=>JSON.stringify([TUID,S.me?.cls,S.me?.sid]);
+const readSeen=()=>{try{return new Set(JSON.parse(store.get('wb-v2-notice:'+personalKey())||'[]'))}catch{return new Set()}};
+function allNotices(){return DB?.v2m?.normalizeNotifications(V2.classNotices,V2.ownNotices,DB.v2m.assignmentNotices(S.rec))||[]}
+function noticeId(n){return String(n.source||'')+':'+String(n.id)}
+function refreshV2(){if(S.view==='home')renderV2Home();if(S.view==='notices')showNotices(hallView);if(S.view==='char')renderPhotoRequest();premiumMount?.update()}
+function watchV2(u,me,version){const api=DB.v2;if(!api)return;const current=()=>version===authVersion&&DB.uid()===u.uid&&S.me===me;
+ V2={classNotices:[],ownNotices:[],badges:[],gifts:new Set(),catalog:null,wallet:null,permission:null};
+ const put=(key,value)=>{if(current()){V2[key]=value;refreshV2()}},groups=(key,source)=>items=>put(key,items.map(x=>({...x,source})));
+ const watch=(method,args,cb)=>{if(api[method])unsub.push(api[method](...args,cb,()=>{}))};
+ watch('watchClassNotices',[me.cls],groups('classNotices','class'));watch('watchOwnNotices',[me.cls,me.sid],groups('ownNotices','personal'));
+ watch('watchReward',[me.cls],x=>put('catalog',x));watch('watchWallet',[u.uid],x=>put('wallet',{...x,ready:true}));
+ if(me.cls==='6A')watch('watchPermission',[u.uid],x=>put('permission',x));
+ watch('watchGifts',[me.cls,me.sid],x=>put('gifts',new Set(x.map(g=>g.itemId||g.id))));
+ if(S.loggedActivity!==u.uid){S.loggedActivity=u.uid;api.recordLogin(me.cls,me.sid).catch(()=>{if(current())S.loggedActivity=null})}
+}
+function renderV2Home(){
+ const h=$('#v2Home');if(!h||!DB.v2m)return;
+ DB.v2m.renderHome(h,{notices:allNotices(),seen:readSeen(),openNotices:()=>showNotices(),openHall:()=>showNotices(true),openWardrobe:()=>{S.draft=null;showChar()},reward:DB.v2m.rewardProgress(V2.catalog,V2.wallet,myPts(),store.get('wb-target:'+personalKey())),onTarget:id=>{store.set('wb-target:'+personalKey(),id);renderV2Home()},badges:V2.badges.filter(x=>x.data?.cls===CLS&&x.data?.sid===S.me.sid),portrait:$('.portrait-shell')});
+}
+function showNotices(hall=false){
+ S.view='notices';hallView=hall;setNav('home');const notices=allNotices().filter(n=>!hall||(n.source==='class'&&['badge','gift','certificate'].includes(n.kind))),seen=readSeen();
+ notices.forEach(n=>seen.add(noticeId(n)));store.set('wb-v2-notice:'+personalKey(),JSON.stringify([...seen].slice(-500)));
+ DB.v2m.renderFeed(app,{notices,hall,back:showHome});
+}
+function renderPhotoRequest(){const h=$('#photoRequest');if(h&&CLS==='6A'&&DB.v2m)DB.v2m.renderPhotoRequest(h,{permission:V2.permission,send:()=>DB.v2.requestPermission(CLS,S.me.sid),inform:toast})}
+
 let unsub=[], replyState={status:"loading",items:[]}, authVersion=0;
 let studentBadges=null,badgeNotice=null,badgeInitFailed=false;
 let premiumMount=null,premiumVoucher={state:'loading',data:null};
@@ -369,9 +401,10 @@ async function enter(u,version){
   if(version!==authVersion||DB.uid()!==u.uid)return;
   if(!me||me.active===false){await DB.logout();showPick();toast('This code is not active. Ask your teacher.');return}
   S.me=me;applyWorld(me.cls);S.cls=null;S.day=null;S.prof=null;S.ev=[];S.rec=null;
-  const redraw=()=>{if(S.view==='home')showHome();else if(S.view==='grades')showGrades();else if(S.view==='char'&&!S.draft)showChar()};
+  const redraw=()=>{if(S.view==='home')showHome();else if(S.view==='grades')showGrades();else if(S.view==='notices')showNotices(hallView);else if(S.view==='char'&&!S.draft)showChar()};
   stopWatch();
   owned4a=new Set();
+  watchV2(u,me,version);
   if(me.cls==='4A'&&DB.watchCosmetics){
     const update=items=>{if(version===authVersion&&DB.uid()===u.uid){owned4a=items;if(S.view==='char')showChar()}};
     unsub.push(DB.watchCosmetics(u.uid,update,()=>update(new Set())));
@@ -385,12 +418,12 @@ async function enter(u,version){
   unsub.push(DB.watchProfile(u.uid,d=>{S.prof=d;redraw()},()=>{}));
   unsub.push(DB.watchEvents(me.sid,a=>{S.ev=(a||[]).filter(x=>x.cls===me.cls).sort((x,y)=>y.at-x.at);redraw()},()=>{}));
   unsub.push(DB.watchRecord(u.uid,d=>{S.rec=d;redraw()},()=>{}));
-  import('./wonderly-badge-student.mjs').then(({createBadgeStudent})=>{
+  import('./wonderly-badge-student.mjs?v=20261222v2').then(({createBadgeStudent})=>{
     const current=()=>version===authVersion&&DB.uid()===u.uid&&S.me===me;
     if(!current())return;
     const feature=createBadgeStudent({scope:JSON.stringify([TUID,me.cls,me.sid]),cls:me.cls,sid:me.sid,notify:badgeCelebrate});
     studentBadges=feature;
-    if(DB.watchBadges)unsub.push(DB.watchBadges(u.uid,me.cls,me.sid,items=>{if(current()&&studentBadges===feature)feature.update(items)},()=>{if(current()&&studentBadges===feature)feature.unavailable()}));
+    if(DB.watchBadges)unsub.push(DB.watchBadges(u.uid,me.cls,me.sid,items=>{if(current()&&studentBadges===feature){feature.update(items);V2.badges=items;refreshV2()}},()=>{if(current()&&studentBadges===feature)feature.unavailable()}));
     else feature.unavailable();
     const voucherResult=(state,data)=>{
       if(!current()||studentBadges!==feature)return;
@@ -404,7 +437,7 @@ async function enter(u,version){
   showHome();
 }
 const myLook=()=>{if(S.draft)return S.draft;if(S.prof&&S.prof.look)return S.prof.look;const m=((S.cls&&S.cls.students)||[]).find(s=>s.id===S.me.sid);return (m&&m.look)||{base:'b01'}};
-const shortNames=l=>{const c={};l.forEach(s=>{const f=first(s.name);c[f]=(c[f]||0)+1});return l.map(s=>{const f=first(s.name),p=String(s.name||'').trim().split(/\s+/);return c[f]>1&&p[1]?f+' '+p[1][0]+'.':f})};
+const shortNames=l=>WonderlyNames.names(l);
 const topFive=()=>{const l=(S.cls&&S.cls.students)||[],nm=shortNames(l),P=(S.cls&&S.cls.pts)||{};return l.map((s,i)=>({id:s.id,n:nm[i],p:P[s.id]||0})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)).slice(0,5)};
 const myPts=()=>((S.cls&&S.cls.pts)||{})[S.me.sid]||0;
 function setNav(on){
@@ -425,6 +458,7 @@ function showBadges(){
   $('#wbBadgeBack').onclick=goBack;
   if(badgeInitFailed)$('#wbBadgesLoading').textContent='Badges could not load. Reload and try again.';
   studentBadges?.mount(target,{title:S.me.cls+' · '+W.title,onBack:goBack});
+  const cert=document.createElement('a');cert.className='v2-action';cert.href='wonderly-extras.html?role=student&view=certificates';cert.textContent='🏅 My Certificates';app.append(cert);
 }
 function showHome(){
   S.view='home';setNav('home');const m=S.me,look=myLook(),sid=m.sid;
@@ -453,16 +487,17 @@ function showHome(){
     $('.hero').prepend(img);
     import('./photo6a.mjs').then(({attachOwnPhoto})=>{if(S.view==='home'&&img.isConnected)studentPhotoMount=attachOwnPhoto(img,{api:DB.photo,classCode:CLS});}).catch(()=>{});
   }
+  const canvas=$('.hero canvas'),shell=document.createElement('div');shell.className='portrait-shell'+(look.frame?' framed':'');canvas.before(shell);shell.append(canvas);const rack=document.createElement('div');rack.className='profile-badges';shell.append(rack);const photo=$('.hero .wb-photo6a-hero');if(photo)shell.append(photo);const host=document.createElement('div');host.id='v2Home';$('.hero').after(host);renderV2Home();
   $('#wbBadgeOpen').onclick=showBadges;
   $('#out').onclick=async()=>{disposeStudentPhoto();stopWatch();try{await DB.logout()}catch(e){}showPick()};
 }
 function showGrades(){
   S.view='grades';setNav('grades');const r=S.rec;
-  if(!r){app.innerHTML='<div class="panel" style="margin-top:20px"><h2>My school</h2><div class="small center">Your grades will appear here after Miss Ayoya publishes them.</div></div>';return}
+  if(!r){app.innerHTML='<div class="panel" style="margin-top:20px"><h2>My school</h2><div class="small center">Your grades will appear here after Miss Ayoya publishes them.</div></div>';schoolLinks();return}
   const pc=(s,m)=>m?Math.round(100*s/m):0,col=p=>p>=80?'ok':p>=50?'warn':'bad';
   const HW={complete:['Done','ok'],late:['Late','warn'],incomplete:['Not finished','warn'],missing:['Not done','bad'],nobook:['No book','bad']};
   const as=(r.as||[]).map(x=>x.s==='A'?`<div class="row"><div style="flex:1"><b>${esc(x.t)}</b><div class="t">${esc(x.d||'')}</div></div><span class="tag">Absent</span></div>`:`<div class="row"><div style="flex:1"><b>${esc(x.t)}</b><div class="t">${esc(x.d||'')}</div></div><span class="tag ${col(pc(x.s,x.m))}">${esc(x.s)} / ${esc(x.m)}</span></div>`).join('');
-  const hw=(r.hw||[]).filter(x=>x.s||x.m!=null).map(x=>{const h=HW[x.s]||['',''];return `<div class="row"><div style="flex:1"><b>${esc(x.t)}</b><div class="t">${esc(x.g||'')}${x.m!=null?' · '+esc(x.m)+' / '+esc(x.mx):''}</div></div>${h[0]?`<span class="tag ${h[1]}">${h[0]}</span>`:''}</div>`}).join('');
+  const hw=(r.hw||[]).map(x=>{const h=HW[x.s]||['',''];return `<div class="row"><div style="flex:1"><b>${esc(x.t)}</b><div class="t">${esc(x.g||'')}${x.m!=null?' · '+esc(x.m)+' / '+esc(x.mx):''}</div></div>${h[0]?`<span class="tag ${h[1]}">${h[0]}</span>`:''}</div>`}).join('');
   const a=r.att||{},tot=(a.p||0)+(a.l||0)+(a.a||0),su=r.sup||{},st=(su.ok||0)+(su.miss||0);
   const at=(r.atd||[]).map(x=>'★'.repeat(x.v)+'☆'.repeat(5-x.v)).slice(0,4);
   app.innerHTML=`<div class="panel" style="margin-top:20px"><h2>Tests and quizzes</h2>${as||'<div class="small center">Nothing yet.</div>'}</div>
@@ -471,6 +506,21 @@ function showGrades(){
    <div class="row"><img alt="" src="${A('icons','attendance')}"><div style="flex:1"><div class="t">Attendance</div><b>${a.p||0} present · ${a.l||0} late · ${a.a||0} absent</b></div></div>
    <div class="row"><img alt="" src="${A('icons','homework')}"><div style="flex:1"><div class="t">Supplies</div><b>${su.ok||0} of ${st} days complete</b></div></div>
    ${at.length?`<div class="row"><img alt="" src="${A('icons','rewards')}"><div style="flex:1"><div class="t">Attitude, newest first</div><b style="color:#c78a10;letter-spacing:2px">${at.join('<br>')}</b></div></div>`:''}</div>`;
+  schoolLinks();
+}
+function schoolLinks(){
+ const home=document.createElement('div');home.className='v2-quick';
+ for(const [label,path] of [['📚 Science Library','wonderly-extras.html?role=student&view=library'],['🏅 My Certificates','wonderly-extras.html?role=student&view=certificates']]){const a=document.createElement('a');a.textContent=label;a.href=path;home.append(a)}
+ app.prepend(home);
+ if(!S.rec)return;
+ const panels=app.querySelectorAll('.panel');
+ for(const [panel,rows,kind] of [[panels[0],S.rec.as,'assessment'],[panels[1],S.rec.hw,'homework']]){
+  if(!panel)continue;
+  const list=panel.querySelectorAll('.row');
+  (rows||[]).forEach((x,i)=>{const row=list[i];if(!row)return;const info=document.createElement('div');info.className='t v2-detail';info.textContent=[x.du?'Due '+x.du:'',x.material,x.pages?'Pages '+x.pages:'',x.details,x.description,x.instructions].filter(Boolean).join(' · ');row.firstElementChild?.append(info);
+   if(x.published===false||kind==='assessment'&&x.s==null){const mark=row.querySelector('.tag');if(mark){mark.className='tag';mark.textContent=kind==='assessment'?'Upcoming':'Assigned'}else{const m=document.createElement('span');m.className='tag';m.textContent='Assigned';row.append(m)}}
+  })
+ }
 }
 const JUNGLE_CATS=[
   ['base','Hero',['b01','b02','b03','b04'],[]],
@@ -496,9 +546,9 @@ function showPremium(){
   const host=$('#wbPremium'),back=()=>{showChar();$('#wbPremiumOpen')?.focus({preventScroll:true})};
   $('#wbPremiumBack').onclick=back;
   const current=()=>version===authVersion&&S.me===person&&DB.uid()===uid&&host.isConnected&&S.view==='premium';
-  import('./wonderly-premium-student.mjs').then(({mountPremium})=>{
+  import('./wonderly-premium-student.mjs?v=20261222v2').then(({mountPremium})=>{
     if(!current())return;
-    premiumMount=mountPremium(host,{cls:person.cls,sid:person.sid,saved:S.prof?.look,getVoucher:()=>premiumVoucher,isCurrent:current,onBack:back,save:async look=>{
+    premiumMount=mountPremium(host,{cls:person.cls,sid:person.sid,saved:S.prof?.look,getVoucher:()=>premiumVoucher,getGifts:()=>V2.gifts,isCurrent:current,onBack:back,save:async look=>{
       if(!current())throw new Error('avatar-account-changed');
       await DB.saveLook(uid,person.cls,person.sid,look);
       if(current()){S.prof={...S.prof,look};S.draft=null;toast('Premium character saved!');showHome()}
@@ -507,7 +557,7 @@ function showPremium(){
 }
 function showChar(){
   S.view='char';setNav('char');
-  const CT=CLS==='4A'?JUNGLE_CATS.map(([k,label,opts,locked])=>[k,label,opts,locked.filter(o=>!owned4a.has(k+'-'+o))]):CLS==='4C'?CLOUD_CATS:CLS==='4B'?NINJA_CATS:CATS;
+  const CT=(CLS==='4A'?JUNGLE_CATS:CLS==='4C'?CLOUD_CATS:CLS==='4B'?NINJA_CATS:CATS).map(([k,label,opts,locked])=>[k,label,opts,locked.filter(o=>!(CLS==='4A'&&owned4a.has(k+'-'+o)))]);
   if(!CT[S.tab])S.tab=0;
   if(!S.draft){
     const prev=myLook();S.draft=prev?.premium?{base:'b01'}:Object.assign({},prev);
@@ -535,12 +585,13 @@ function showChar(){
   if(CLS==='6A'){
     const editor=document.createElement('div');
     while(app.firstChild)editor.appendChild(app.firstChild);
-    const host=document.createElement('div');app.append(host,editor);
+    const host=document.createElement('div');const requestCard=document.createElement('section');requestCard.className='v2-card';requestCard.id='photoRequest';app.append(requestCard,host,editor);renderPhotoRequest();
     import('./photo6a.mjs').then(({mountStudentPhoto})=>{
       if(!host.isConnected||S.view!=='char'||CLS!=='6A')return;
       studentPhotoMount=mountStudentPhoto(host,{classCode:CLS,api:DB.photo,onAvatar:()=>{editor.hidden=false},onPhoto:()=>{editor.hidden=true}});
     }).catch(()=>{});
   }
+  const wardrobe=document.createElement('h2');wardrobe.textContent='My Wardrobe';wardrobe.style.margin='10px 0';app.prepend(wardrobe);
   $('#wbPremiumOpen').onclick=showPremium;
   $('#save').onclick=async()=>{
     const button=$('#save'),uid=DB.uid(),m=S.me,version=authVersion,look={...cur};
@@ -579,7 +630,7 @@ async function boot(){
   let firstCall=true;
   DB.onAuth(u=>{
     const version=++authVersion;
-    stopWatch();owned4a=new Set();replyState={status:"loading",items:[]};S.me=null;S.draft=null;
+    stopWatch();owned4a=new Set();replyState={status:"loading",items:[]};S.me=null;S.draft=null;if(!u)S.loggedActivity=null;
     if(u){enter(u,version)}
     else if(firstCall&&saved&&WORLDS[saved])showNames(saved);
     else showPick();
