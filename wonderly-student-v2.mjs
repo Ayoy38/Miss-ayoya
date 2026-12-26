@@ -61,8 +61,9 @@ export function renderHome(host,{notices,seen,openNotices,openHall,openWardrobe,
  reward.choices.forEach(([id])=>{const opt=node('option',title(id));opt.value=id;opt.selected=id===reward.id;select.append(opt)});select.onchange=()=>onTarget(select.value);
  label.append(select);bar.max=100;bar.value=reward.percent;card.append(h,label,bar,p);host.append(card);
 }
-export function renderFeed(host,{notices,hall,back}){
+export function renderFeed(host,{notices,hall,back,seen,onAck,onOpen}){
  const card=node('section','','v2-card v2-feed');card.append(node('h2',hall?'🏆 Hall of Fame':'🔔 Notifications'),action('‹ Home',back));
+ if(!hall&&globalThis.WBNotice&&seen&&onAck&&onOpen){const list=node('div');WBNotice.renderList(list,notices,seen,{onAck,onOpen});card.append(list);host.replaceChildren(card);return}
  if(!notices.length)card.append(node('p','No new announcements yet.'));
  for(const n of notices){const a=node('article');a.append(node('h3',n.name&&n.source==='class'&&['badge','gift','certificate'].includes(n.kind)?n.name+' · '+n.title:n.title),node('small',safeDate(n.at)),node('p',n.text||n.body||''));card.append(a)}
  host.replaceChildren(card);
@@ -70,8 +71,8 @@ export function renderFeed(host,{notices,hall,back}){
 export function assignmentNotices(record){
  const out=[];
  for(const [rows,kind] of [[record?.hw,'homework'],[record?.as,'assessment']])for(const row of rows||[]){
-  if(row.announcedAt)out.push({source:'school',id:kind+':'+row.key+':announcement',title:(kind==='homework'?'Homework: ':'Assessment: ')+row.t,text:[row.du?'Due '+row.du:row.g||row.d,row.material,row.pages,row.details].filter(Boolean).join(' · '),at:row.announcedAt});
-  if(row.gradedAt)out.push({source:'school',id:kind+':'+row.key+':graded',title:'Results available: '+row.t,text:'Open School to see your own results.',at:row.gradedAt});
+  if(row.announcedAt)out.push({source:'school',id:kind+':'+row.key+':announcement',kind,activeHomework:kind==='homework'&&row.published===false&&!row.gradedAt,due:kind==='homework'?row.du:'',target:'school',title:(kind==='homework'?'Homework: ':'Assessment: ')+row.t,text:[row.du?'Due '+row.du:row.g||row.d,row.material,row.pages,row.details].filter(Boolean).join(' · '),at:row.announcedAt});
+  if(row.gradedAt)out.push({source:'school',id:kind+':'+row.key+':graded',kind:'result',target:'school',title:'Results available: '+row.t,text:'Open School to see your own results.',at:row.gradedAt});
  }
  return out;
 }

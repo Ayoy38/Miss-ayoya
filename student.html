@@ -205,8 +205,11 @@ h1{font-size:var(--title)}
 </style>
 <link rel="stylesheet" href="./wonderly-student-v2.css?v=20261222v2">
 <script src="./wonderly-names-v2.js?v=20261222v2"></script>
+<link rel="stylesheet" href="./wonderly-notice-center.css?v=20261226"><script src="./wonderly-notice-center.js?v=20261226"></script>
 </head>
 <body>
+<button id="wbStudentBell" class="wb-notice-bell" type="button" aria-label="Notifications" hidden></button>
+<div id="wbStudentPriorities" class="wb-priorities" hidden></div>
 <div id="app"></div>
 <nav id="nav" hidden></nav>
 <link rel="stylesheet" href="./photo6a.css">
@@ -295,7 +298,7 @@ async function realDB(){
   const app=Ap.initializeApp(CFG,'portal'),auth=AU.getAuth(app),db=FS.getFirestore(app,DBID);
   const R=(...p)=>FS.doc(db,'wonderly',TUID,...p);
   const pm=await import('./photo6a-firebase.mjs').catch(()=>null);
-  const v2m=await import('./wonderly-student-v2.mjs?v=20261222v2');
+  const v2m=await import('./wonderly-student-v2.mjs?v=20261226');
   return {
     v2:v2m.createStudentV2Adapter({FS,db,auth,teacherUid:TUID}),v2m,
     photo:pm?.createPhotoAdapter({FS,db,auth,teacherUid:TUID}),
@@ -307,7 +310,7 @@ async function realDB(){
     watchClass:(c,cb,er)=>FS.onSnapshot(R('classes',c),s=>cb(s.exists()?s.data():null),er),
     watchDay:(c,d,cb,er)=>FS.onSnapshot(R('days',c+'_'+d),s=>cb(s.exists()?s.data():null),er),
     watchEvents:(sid,cb,er)=>FS.onSnapshot(FS.query(FS.collection(db,'wonderly',TUID,'events'),FS.where('sid','==',sid),FS.limit(40)),s=>cb(s.docs.map(d=>d.data())),er),
-    watchReplies:(u,cb,er)=>FS.onSnapshot(FS.query(FS.collection(db,'wonderly',TUID,'studentReplies',u,'items'),FS.orderBy('at','desc'),FS.limit(30)),s=>cb(s.docs.map(d=>d.data())),er),
+    watchReplies:(u,cb,er)=>FS.onSnapshot(FS.query(FS.collection(db,'wonderly',TUID,'studentReplies',u,'items'),FS.orderBy('at','desc'),FS.limit(40)),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),er),
     watchCosmetics:(u,cb,er)=>{let stop,closed=false;import('./wonderly-cosmetics-client.mjs').then(m=>{if(!closed)stop=m.watchCosmetics(FS,db,TUID,u,cb,er)}).catch(()=>{if(!closed)er()});return ()=>{closed=true;stop?.()}},
     watchVoucher:(u,cls,sid,cb,er)=>{
       if(!auth.currentUser||auth.currentUser.uid!==u||!['4A','4B','4C','6A'].includes(cls)||typeof sid!=='string'||!sid||sid.includes('/')){er();return ()=>{}}
@@ -331,7 +334,7 @@ async function realDB(){
 const app=$('#app'),nav=$('#nav');
 let studentPhotoMount=null;
 function disposeStudentPhoto(){studentPhotoMount?.dispose();studentPhotoMount=null;}
-function hideNav(){nav.hidden=true;disposeStudentPhoto()}
+function hideNav(){nav.hidden=true;disposeStudentPhoto();hideStudentNotices()}
 function showPick(){
   applyWorld('');S.view='pick';hideNav();
   app.innerHTML=`<img class="logo" alt="Wonderly" src="wb-wordmark-cropped.png"><div class="sub">Choose your class</div><div class="worlds">${Object.keys(WORLDS).map(c=>`<button class="wc" data-c="${c}" style="background-image:url(wb-${WORLDS[c].pre}-bg-card.webp)"><span>${c}<small>${WORLDS[c].title}</small></span></button>`).join('')}</div>`;
@@ -367,10 +370,34 @@ let owned4a=new Set();
 let V2={classNotices:[],ownNotices:[],badges:[],gifts:new Set(),catalog:null,wallet:null,permission:null};
 let hallView=false;
 const personalKey=()=>JSON.stringify([TUID,S.me?.cls,S.me?.sid]);
-const readSeen=()=>{try{return new Set(JSON.parse(store.get('wb-v2-notice:'+personalKey())||'[]'))}catch{return new Set()}};
-function allNotices(){return DB?.v2m?.normalizeNotifications(V2.classNotices,V2.ownNotices,DB.v2m.assignmentNotices(S.rec))||[]}
-function noticeId(n){return String(n.source||'')+':'+String(n.id)}
-function refreshV2(){if(S.view==='home')renderV2Home();if(S.view==='notices')showNotices(hallView);if(S.view==='char')renderPhotoRequest();premiumMount?.update()}
+const studentNoticeKey=()=>S.me?'wb-v2-notice:'+personalKey():'';
+const readSeen=()=>WBNotice.seen(studentNoticeKey());
+function allNotices(){
+ if(!S.me||!DB?.v2m)return [];
+ return WBNotice.dedupe([V2.classNotices,V2.ownNotices,DB.v2m.assignmentNotices(S.rec),WBNotice.todayAssessments(S.rec),WBNotice.replies(replyState.items)]);
+}
+function noticeId(n){return WBNotice.idOf(n)}
+function hideStudentNotices(){const bell=$('#wbStudentBell');bell.hidden=true;bell.onclick=null;document.body.classList.remove('wb-student-notice-active');WBNotice.renderPriorities($('#wbStudentPriorities'),[],{})}
+function noticeOpen(n){
+ if(!S.me||!DB.uid())return;
+ if(n?.target==='mail'||n?.kind==='message'){
+   showMail();
+   const row=[...document.querySelectorAll('[data-wb-reply-notice]')].find(x=>x.dataset.wbReplyNotice===n.id);if(row){row.scrollIntoView({block:'center',behavior:'smooth'});row.style.outline='2px solid var(--gold)';setTimeout(()=>{if(row.isConnected)row.style.outline=''},2000)}
+ }else showGrades();
+}
+function studentAcknowledge(items){
+ if(!S.me||!DB.uid())return;
+ for(const n of items)WBNotice.acknowledge(studentNoticeKey(),n);
+ if(S.view==='notices')showNotices(hallView);else if(S.view==='home')renderV2Home();
+ updateStudentNotices();
+}
+function updateStudentNotices(){
+ if(!S.me||!DB?.uid()||['pick','names','pin'].includes(S.view)){hideStudentNotices();return}
+ const list=allNotices(),seen=readSeen(),bell=$('#wbStudentBell');bell.hidden=false;document.body.classList.add('wb-student-notice-active');
+ WBNotice.mountBell(bell,list,seen,()=>showNotices());
+ WBNotice.renderPriorities($('#wbStudentPriorities'),S.view==='home'?WBNotice.studentPriorities(list,seen):[],{onOpen:noticeOpen,onAck:studentAcknowledge});
+}
+function refreshV2(){if(S.view==='home')renderV2Home();if(S.view==='notices')showNotices(hallView);if(S.view==='char')renderPhotoRequest();premiumMount?.update();updateStudentNotices()}
 function watchV2(u,me,version){const api=DB.v2;if(!api)return;const current=()=>version===authVersion&&DB.uid()===u.uid&&S.me===me;
  V2={classNotices:[],ownNotices:[],badges:[],gifts:new Set(),catalog:null,wallet:null,permission:null};
  const put=(key,value)=>{if(current()){V2[key]=value;refreshV2()}},groups=(key,source)=>items=>put(key,items.map(x=>({...x,source})));
@@ -387,8 +414,7 @@ function renderV2Home(){
 }
 function showNotices(hall=false){
  S.view='notices';hallView=hall;setNav('home');const notices=allNotices().filter(n=>!hall||(n.source==='class'&&['badge','gift','certificate'].includes(n.kind))),seen=readSeen();
- notices.forEach(n=>seen.add(noticeId(n)));store.set('wb-v2-notice:'+personalKey(),JSON.stringify([...seen].slice(-500)));
- DB.v2m.renderFeed(app,{notices,hall,back:showHome});
+ DB.v2m.renderFeed(app,{notices,hall,back:showHome,seen,onAck:n=>studentAcknowledge([n]),onOpen:noticeOpen});updateStudentNotices();
 }
 function renderPhotoRequest(){const h=$('#photoRequest');if(h&&CLS==='6A'&&DB.v2m)DB.v2m.renderPhotoRequest(h,{permission:V2.permission,send:()=>DB.v2.requestPermission(CLS,S.me.sid),inform:toast})}
 
@@ -410,14 +436,14 @@ async function enter(u,version){
     unsub.push(DB.watchCosmetics(u.uid,update,()=>update(new Set())));
   }
   replyState={status:"loading",items:[]};
-  const replies=(status,items=[])=>{if(version!==authVersion||DB.uid()!==u.uid)return;replyState={status,items};renderReplies()};
+  const replies=(status,items=[])=>{if(version!==authVersion||DB.uid()!==u.uid)return;replyState={status,items};renderReplies();refreshV2()};
   if(DB.watchReplies)unsub.push(DB.watchReplies(u.uid,items=>replies("ready",items),()=>replies("unavailable")));
   else replies("unavailable");
   unsub.push(DB.watchClass(me.cls,d=>{S.cls=d;redraw()},()=>{}));
   unsub.push(DB.watchDay(me.cls,ymd(new Date()),d=>{S.day=d;redraw()},()=>{}));
   unsub.push(DB.watchProfile(u.uid,d=>{S.prof=d;redraw()},()=>{}));
   unsub.push(DB.watchEvents(me.sid,a=>{S.ev=(a||[]).filter(x=>x.cls===me.cls).sort((x,y)=>y.at-x.at);redraw()},()=>{}));
-  unsub.push(DB.watchRecord(u.uid,d=>{S.rec=d;redraw()},()=>{}));
+  unsub.push(DB.watchRecord(u.uid,d=>{S.rec=d;redraw();updateStudentNotices()},()=>{}));
   import('./wonderly-badge-student.mjs?v=20261222v2').then(({createBadgeStudent})=>{
     const current=()=>version===authVersion&&DB.uid()===u.uid&&S.me===me;
     if(!current())return;
@@ -444,7 +470,7 @@ function setNav(on){
   premiumMount?.dispose();premiumMount=null;disposeStudentPhoto();
   nav.hidden=false;
   nav.innerHTML=[['home','Home','points'],['grades','School','homework'],['char','Me','character'],['mail','Mail','mailbox']].map(([k,t,ic])=>`<button class="nv classic-nav${on===k?' on':''}" aria-current="${on===k?'page':'false'}" data-k="${k}"><img alt="" src="${A('icons',ic)}">${t}</button>`).join('');
-  nav.querySelectorAll('.nv').forEach(b=>b.onclick=()=>{S.draft=null;({home:showHome,grades:showGrades,char:showChar,mail:showMail})[b.dataset.k]()});
+  nav.querySelectorAll('.nv').forEach(b=>b.onclick=()=>{S.draft=null;({home:showHome,grades:showGrades,char:showChar,mail:showMail})[b.dataset.k]()});updateStudentNotices();
 }
 function badgeCelebrate(message){
   badgeNotice?.remove();const bubble=document.createElement('div');bubble.className='wb-badge-celebration';
@@ -608,7 +634,7 @@ function renderReplies(){
   if(status==='loading')target.textContent='Loading replies…';
   else if(status==='unavailable')target.textContent='Replies are unavailable right now.';
   else if(!texts.length)target.textContent='No replies yet.';
-  else target.innerHTML=texts.map(r=>`<article style="white-space:pre-wrap;overflow-wrap:anywhere;padding:.65em 0;text-align:start;border-bottom:1px solid currentColor">${esc(r.text)}</article>`).join('');
+  else target.innerHTML=texts.map(r=>`<article data-wb-reply-notice="${esc(String(r.id||r.replyTo||'')+':'+WBNotice.stamp(r.at))}" style="white-space:pre-wrap;overflow-wrap:anywhere;padding:.65em 0;text-align:start;border-bottom:1px solid currentColor">${esc(r.text)}</article>`).join('');
 }
 function showMail(){
   S.view='mail';setNav('mail');
@@ -630,13 +656,14 @@ async function boot(){
   let firstCall=true;
   DB.onAuth(u=>{
     const version=++authVersion;
-    stopWatch();owned4a=new Set();replyState={status:"loading",items:[]};S.me=null;S.draft=null;if(!u)S.loggedActivity=null;
+    stopWatch();hideStudentNotices();owned4a=new Set();replyState={status:"loading",items:[]};S.me=null;S.draft=null;if(!u)S.loggedActivity=null;
     if(u){enter(u,version)}
     else if(firstCall&&saved&&WORLDS[saved])showNames(saved);
     else showPick();
     firstCall=false;
   });
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me){if(S.view==='notices')showNotices(hallView);else updateStudentNotices()}});
 boot();
 </script>
 </body>

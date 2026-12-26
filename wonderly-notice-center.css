@@ -1,0 +1,26 @@
+.wb-notice-bell{position:fixed;top:calc(max(12px,env(safe-area-inset-top,0px)) + 5px);right:max(12px,env(safe-area-inset-right,0px));z-index:9001;width:49px;height:49px;display:grid;place-items:center;border:2px solid var(--gold,#e3b8ff);border-radius:16px;background:linear-gradient(145deg,var(--c1,#f5e9ff),var(--c2,#c79be4));color:#fff9dc;box-shadow:0 5px 15px #0005;font:inherit;cursor:pointer}
+.wb-notice-bell[hidden],.wb-priorities[hidden]{display:none!important}
+.wb-notice-count{position:absolute;right:-5px;top:-6px;min-width:23px;padding:3px 5px;border:1px solid #fff;border-radius:20px;background:#b32348;color:#fff;font:800 12px/1.25 system-ui,sans-serif;text-align:center}
+.wb-notice-unread{box-shadow:0 0 0 3px #ffdb7d65,0 5px 15px #0005}
+.wb-student-notice-active #app{padding-top:calc(max(14px,env(safe-area-inset-top,0px)) + 57px)}
+.wb-priorities{max-width:560px;margin:0 auto;padding:calc(max(14px,env(safe-area-inset-top,0px)) + 56px) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
+.wb-student-notice-active .wb-priorities:not([hidden])+#app{padding-top:12px}
+.wb-priority-card{position:relative;border:2px solid var(--alert-edge);border-radius:18px;background:var(--alert-bg);color:var(--alert-ink);padding:13px;margin-bottom:10px;box-shadow:0 0 19px 3px var(--alert-glow),0 4px 10px #0005;animation:wbNoticeIn .5s ease-out}
+.wb-priority-assessment{--alert-edge:#ffae88;--alert-bg:#fff0e7;--alert-ink:#852449;--alert-glow:#ff744ea0}
+.wb-priority-homework{--alert-edge:#8ce9d2;--alert-bg:#e9fff7;--alert-ink:#145d52;--alert-glow:#73ffce81}
+.wb-priority-content strong{font-family:inherit;font-size:19px;font-weight:800;line-height:1.2}
+.wb-priority-content p{font-size:14px;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
+.wb-priority-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:9px}
+.wb-notice-btn{font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;min-height:40px;border:1px solid currentColor;border-radius:10px;background:#fff9;color:inherit;padding:8px 12px;cursor:pointer}
+.wb-notice-ack{background:currentColor;position:relative;background:#e7d3ff;color:#38204d;border-color:#8866ae}
+.wb-notice-item{margin:10px 0;padding:12px;border:1px solid #c69ce3;border-radius:14px;background:#fff4;color:#2b2044;overflow-wrap:anywhere}
+.wb-notice-item h3{margin:0 0 4px}.wb-notice-item p{margin:6px 0;white-space:pre-wrap}.wb-notice-item small{font-size:.78em}
+.wb-notice-item.wb-notice-homework{border-color:#8bdcc9;background:#e6fff4;color:#145d52}.wb-notice-item.wb-notice-assessment-today{border-color:#ffc19f;background:#ffece2;color:#852449}
+.wb-notice-item.wb-notice-seen{opacity:.82}
+.wb-notice-dialog{background:var(--surface,#fff);color:var(--fg,#38204d);border:2px solid var(--line,#d9c3f3);border-radius:19px;padding:18px;width:min(92vw,540px);max-height:80dvh;overflow:auto;position:fixed;inset:0;margin:auto;z-index:9010}
+.wb-notice-dialog::backdrop{background:#1d132c9c}.wb-notice-dialog h2{margin:0 0 10px}
+.wb-teacher-notice-bell{background:var(--surface,#f5e9ff);color:var(--accent,#653798);border-color:var(--line,#e7d7fb)}
+.wb-teacher-notice-active .main{padding-top:52px}
+@media(max-width:760px){.wb-teacher-notice-active .main{padding-top:0}.wb-teacher-notice-active .topbar{padding-inline-end:58px}}
+@keyframes wbNoticeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.wb-priority-card{animation:none}}

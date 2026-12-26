@@ -174,7 +174,9 @@ table.t th{color:var(--muted);font-weight:500;font-size:.8rem}
 </style>
 <link rel="stylesheet" href="./photo6a.css">
 <link rel="stylesheet" href="./wonderly-teacher-v2.css?v=20261222v2"><script src="./wonderly-names-v2.js?v=20261222v2"></script>
+<link rel="stylesheet" href="./wonderly-notice-center.css?v=20261226"><script src="./wonderly-notice-center.js?v=20261226"></script>
 </head><body>
+<button id="wbTeacherBell" class="wb-notice-bell wb-teacher-notice-bell" type="button" aria-label="Notifications" hidden></button>
 <div class="app" id="app" dir="ltr">
 <aside class="side" id="side" aria-label="Menu"></aside>
 <div class="scrim" id="scrim"></div>
@@ -1306,7 +1308,7 @@ function applyLang(){const a=$('#app');a.dir=cfg.lang==='ar'?'rtl':'ltr';documen
 function render(){
   if(wbBadgeDialog&&(!authed||view!=='wonderly'||fc!==wbBadgeDialog.dataset.cls||!wbBadgeAccount(fc,wbBadgeDialog.dataset.uid)))wbCloseBadges();
   if(!authed||view!=='wonderly'||fc!=='6A')wbClosePhoto();
-  applyLang();$('#app').classList.toggle('locked',!authed);
+  applyLang();$('#app').classList.toggle('locked',!authed);wbRefreshTeacherNotice();
   if(fbFail){$('#view').innerHTML='<div class="empty">Could not load the app services. Check your internet connection and reload.<br>تعذر التحميل. تأكدي من الإنترنت وأعيدي فتح الصفحة.</div>';return}
   if(!authChecked){$('#view').innerHTML='<div class="empty">'+tr('loading')+'</div>';return}
   if(!authed){$('#view').innerHTML=loginHtml();return}
@@ -1461,8 +1463,8 @@ function wbStart(){
         L('photoPermissionRequests',null,a=>{WB.photoRequests=a})];
   for(const cls of ['4A','4B','4C','6A'])wbUn.push(FB.wb.listenPath(['studentActivity',cls,'students'],(a,e)=>{WB.activity ||= {};WB.activity[cls]=e?null:a;wbAfter()}));
 }
-function wbStop(){wbCloseBadges();wbClosePhoto();wbUn.forEach(u=>{try{u&&u()}catch(e){}});wbUn=[];wbReplyDrafts.clear();wbRepliesOpen.clear();wbRepliesSent.clear();wbRepliesPending.clear()}
-function wbAfter(){wbMirror();wbSync();if(view==='wonderly'){const a=document.activeElement;if(a&&(a.id==='wb-pin'||a.dataset?.wbReplyText||a.closest?.('#wb-reward-catalog')||a.matches?.('input,select,textarea')))return;render()}}
+function wbStop(){wbHideTeacherNotice();wbCloseBadges();wbClosePhoto();wbUn.forEach(u=>{try{u&&u()}catch(e){}});wbUn=[];wbReplyDrafts.clear();wbRepliesOpen.clear();wbRepliesSent.clear();wbRepliesPending.clear()}
+function wbAfter(){wbRefreshTeacherNotice();wbMirror();wbSync();if(view==='wonderly'){const a=document.activeElement;if(a&&(a.id==='wb-pin'||a.dataset?.wbReplyText||a.closest?.('#wb-reward-catalog')||a.matches?.('input,select,textarea')))return;render()}}
 /* board attendance flows into the normal attendance page */
 function wbMirror(){
   if(!col||!loaded)return;
@@ -1596,6 +1598,47 @@ const wbPLink=()=>location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')+'stud
 const wbLink=b=>location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')+'board.html?k='+b.cls.toLowerCase()+'-'+b.ver;
 const wbDetailsOpen=new Set(),wbReplyDrafts=new Map(),wbRepliesOpen=new Set(),wbRepliesSent=new Set(),wbRepliesPending=new Set();
 const wbReplyID=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(s);
+let wbNoticeDialog=null,wbNoticeTarget=null;
+const wbTeacherNoticeKey=()=>FB?.auth?.currentUser?.uid?'wb-teacher-notice:'+FB.auth.currentUser.uid:'';
+function wbHideTeacherNotice(){
+ const b=$('#wbTeacherBell');if(b){b.hidden=true;b.onclick=null}document.body.classList.remove('wb-teacher-notice-active');
+ if(wbNoticeDialog){const d=wbNoticeDialog;wbNoticeDialog=null;try{if(d.open)d.close()}catch{}d.remove()}
+ wbNoticeTarget=null;
+}
+function wbTeacherNoticeItems(){return WB.errors?.messages?[]:WBNotice.teacherMessages(WB.messages||[],cfg.lang==='ar')}
+function wbRefreshTeacherNotice(){
+ if(!authed||!wbTeacherNoticeKey()){wbHideTeacherNotice();return}
+ const b=$('#wbTeacherBell');b.hidden=false;document.body.classList.add('wb-teacher-notice-active');
+ const list=wbTeacherNoticeItems(),key=wbTeacherNoticeKey();
+ WBNotice.mountBell(b,list,WBNotice.seen(key),wbOpenTeacherNotice,cfg.lang==='ar');
+ if(wbNoticeDialog?.open&&wbNoticeDialog.dataset.scope===key)wbRenderTeacherNotice();
+}
+function wbRenderTeacherNotice(){
+ const d=wbNoticeDialog,key=wbTeacherNoticeKey();if(!d||!key||key!==d.dataset.scope)return;
+ const body=d.querySelector('.wb-notice-dialog-list');
+ if(WB.errors?.messages){body.textContent=wbHot('Messages are unavailable. Check the connection and rules.','الرسائل مش متاحة. اتأكدي من الاتصال والقواعد.');return}
+ if(!WB.got.messages){body.textContent=wbHot('Loading messages…','الرسائل بتحمّل…');return}
+ WBNotice.renderList(body,wbTeacherNoticeItems(),WBNotice.seen(key),{
+  ar:cfg.lang==='ar',
+  onAck:n=>{if(wbTeacherNoticeKey()===key){WBNotice.acknowledge(key,n);wbRefreshTeacherNotice()}},
+  onOpen:n=>{
+   if(wbTeacherNoticeKey()!==key||!WB.messages.some(m=>m.id===n.messageId&&m.cls===n.cls))return;
+   if(!classes().some(c=>c.code===n.cls)){toast(wbHot('Class is unavailable.','الفصل غير متاح.'));return}
+   d.close();fc=n.cls;wbNoticeTarget=n.messageId;goto('wonderly');
+   requestAnimationFrame(()=>{const row=[...document.querySelectorAll('[data-wb-message]')].find(x=>x.dataset.wbMessage===n.messageId);(row||$('#wbNoticeInbox'))?.scrollIntoView({block:'center',behavior:'smooth'});if(row){row.style.outline='2px solid var(--accent)';row.style.borderRadius='10px';setTimeout(()=>{if(row.isConnected)row.style.outline=''},2200)}})
+  }
+ });
+}
+function wbOpenTeacherNotice(){
+ const key=wbTeacherNoticeKey();if(!authed||!key||wbNoticeDialog?.open)return;
+ const d=document.createElement('dialog');d.className='wb-notice-dialog';d.dataset.scope=key;wbNoticeDialog=d;d.lang=cfg.lang;d.dir=cfg.lang==='ar'?'rtl':'ltr';
+ const h=document.createElement('h2');h.textContent=wbHot('🔔 Notifications','🔔 التنبيهات');
+ const close=document.createElement('button');close.type='button';close.className='wb-notice-btn';close.textContent=wbHot('Close','إغلاق');close.onclick=()=>d.close();
+ const body=document.createElement('div');body.className='wb-notice-dialog-list';d.append(h,close,body);document.body.append(d);
+ d.addEventListener('close',()=>{if(wbNoticeDialog===d)wbNoticeDialog=null;d.remove();$('#wbTeacherBell')?.focus({preventScroll:true})},{once:true});
+ wbRenderTeacherNotice();d.showModal();
+}
+
 document.addEventListener('input',e=>{
   const id=e.target.dataset?.wbReplyText;
   if(id&&wbReplyID(id))wbReplyDrafts.set(id,e.target.value);
@@ -1678,12 +1721,14 @@ function vWonder(){
   const nHave=sts.filter(s=>have[s.id]).length;
   const codeRows=sts.map(s=>`<div class="line"><span class="nm">${esc(s.name)}</span><span><b dir="ltr" style="font-size:20px;letter-spacing:2px">${have[s.id]?esc(have[s.id].pin):'—'}</b> ${have[s.id]?`<button class="btn" data-act="wb-newcode" data-s="${esc(s.id)}">${tr('wb_newcode')}</button><button class="btn" data-act="wb-print" data-s="${esc(s.id)}">PDF</button>`:''}</span></div>`).join('');
   const codesCard=`<div class="panel" style="margin-top:12px"><h2>🔑 ${tr('wb_codes')}</h2>${WB.err2?`<div class="empty">${tr('wb_rules2')}</div>`:`<div class="small muted">${tr('wb_plink')}</div><div class="line" style="border:0"><code style="word-break:break-all;direction:ltr">${esc(wbPLink())}</code></div><button class="btn pri" data-act="wb-pcopy">${tr('wb_pcopy')}</button><div class="small muted" style="margin:10px 0">${tr('wb_codeinfo')}</div><div class="line" style="border:0"><span>${nHave}/${sts.length} ${tr('wb_have')}</span><button class="btn${nHave<sts.length?' pri':''}" data-act="wb-mkcodes">${tr('wb_mk')}</button></div>${codeRows}<button class="btn" data-act="wb-print" style="margin-top:8px">PDF · ${wbHot('Login cards','كروت الدخول')}</button>`}</div>`;
-  const msgRows=WB.messages.filter(m=>m.cls===fc).slice(0,40).map(m=>{
+  const msgAll=WB.messages.filter(m=>m.cls===fc),msgVisible=msgAll.slice(0,40);
+  if(wbNoticeTarget&&!msgVisible.some(m=>m.id===wbNoticeTarget)){const target=msgAll.find(m=>m.id===wbNoticeTarget);if(target)msgVisible.unshift(target);}
+  const msgRows=msgVisible.map(m=>{
     const canReply=wbReplyID(m.uid)&&wbReplyID(m.id),sent=wbRepliesSent.has(m.id),pending=wbRepliesPending.has(m.id);
     const reply=canReply&&!sent?(wbRepliesOpen.has(m.id)?`<div style="width:100%"><label class="sr-only" for="reply-${esc(m.id)}">${wbHot('Reply text','نص الرد')}</label><textarea id="reply-${esc(m.id)}" data-wb-reply-text="${esc(m.id)}" maxlength="300" rows="2" placeholder="${wbHot('Write a private reply…','اكتبي رد خاص…')}" ${pending?' disabled':''} style="width:100%;box-sizing:border-box">${esc(wbReplyDrafts.get(m.id)||'')}</textarea><button class="btn pri" data-act="wb-send-reply" data-s="${esc(m.id)}"${pending?' disabled':''}>${wbHot('Send reply','إرسال الرد')}</button></div>`:`<button class="btn" data-act="wb-open-reply" data-s="${esc(m.id)}">${wbHot('Reply','رد')}</button>`):sent?`<span class="small">${wbHot('Reply sent','الرد اتبعت')}</span>`:'';
-    return `<div class="line" style="align-items:flex-start"><span><b>${esc(m.name||'?')}</b> <span class="muted small">${esc(m.cls||'')} · ${(wbMessageMillis(m.at)?new Date(wbMessageMillis(m.at)).toLocaleString():'—')}</span><br><span class="wb-msg-body">${esc(m.text||'')}</span></span><button class="btn" data-act="wb-delmsg" data-s="${esc(m.id)}">${tr('wb_del')}</button>${reply}</div>`;}).join('');
+    return `<div class="line" data-wb-message="${esc(m.id)}" style="align-items:flex-start"><span><b>${esc(m.name||'?')}</b> <span class="muted small">${esc(m.cls||'')} · ${(wbMessageMillis(m.at)?new Date(wbMessageMillis(m.at)).toLocaleString():'—')}</span><br><span class="wb-msg-body">${esc(m.text||'')}</span></span><button class="btn" data-act="wb-delmsg" data-s="${esc(m.id)}">${tr('wb_del')}</button>${reply}</div>`;}).join('');
   const msgErr=WB.errors?.messages;
-  const msgCard=`<div class="panel" style="margin-top:12px"><h2>✉️ ${tr('wb_msgs')}</h2>${msgErr?`<div class="empty">${wbHot('Inbox could not load: ','صندوق الرسائل ما فتحش: ')}${esc(msgErr)}</div>`:(!WB.got.messages?`<div class="empty">${wbHot('Loading messages…','الرسائل بتحمّل…')}</div>`:msgRows||`<div class="empty">${tr('wb_nomsg')}</div>`)}</div>`;
+  const msgCard=`<div class="panel" id="wbNoticeInbox" style="margin-top:12px"><h2>✉️ ${tr('wb_msgs')}</h2>${msgErr?`<div class="empty">${wbHot('Inbox could not load: ','صندوق الرسائل ما فتحش: ')}${esc(msgErr)}</div>`:(!WB.got.messages?`<div class="empty">${wbHot('Loading messages…','الرسائل بتحمّل…')}</div>`:msgRows||`<div class="empty">${tr('wb_nomsg')}</div>`)}</div>`;
   return `<section class="wbt" data-world="${esc(fc)}"><div class="panel wb-head wb-hq"><img src="wb-wordmark-cropped.png" alt="Wonderly by Ayoya" class="wb-hq-logo"><h2>Teacher Headquarters</h2><p class="muted">${wbHot('Your four worlds · one classroom command center','عوالمك الأربعة · مركز التحكّم')}</p>${wbHQWorlds()}${sel}${wbHQStats(fc,sts)}<div style="margin:10px 0">${boardCard}</div>${pubCard}<button class="btn" data-act="wb-publish-records"${WB.got.students?'':' disabled'}>${wbHot('Publish student records','نشر سجلات الطلاب')}</button></div>`+
     wbHQQuick(fc)+wbDetail('activity',wbHot('🛎 Student activity','🛎 نشاط الطلاب'),wbActivityPanel(fc,sts))+
     wbDetail('profiles',wbHot('🧑‍🎓 Student profiles','🧑‍🎓 ملفات الطلاب'),wbProfileRows(fc,sts))+
